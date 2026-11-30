@@ -20,7 +20,3 @@ Ground rules for the new site (details in `seo-audit.md`):
 3. One canonical host: `https://www.saycheers.com`. All other variants 301 to it.
 4. Before go-live, an automated check must confirm that every row in
    `url-inventory.csv` returns 200, or a single 301 that lands on a 200.
-
-> Status: 31 articles returned "Failed to load" (HTTP 429 from the legacy API)
-> during the first capture and are being re-captured politely. Rows flagged
-> `API failed during crawl - content not captured` will be refreshed.

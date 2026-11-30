@@ -15,7 +15,7 @@ Captured 2026-11-30 from the live site. Numbers come from `url-inventory.csv`.
 | # | Defect | Scope | Impact |
 | --- | --- | --- | --- |
 | 1 | Content is rendered client-side; the HTML response is an empty `<div id="root">` with the generic title `Saycheers.com` | all pages | Google must render JS to see anything (slower, less reliable). Social/WhatsApp previews never see page content. |
-| 2 | Article `<link rel="canonical">` points to `/blog/<category>/<slug>` (without `/view/`), which renders a 404 page | 77 of 77 captured articles | Tells Google the "real" version is a page that does not exist. |
+| 2 | Article `<link rel="canonical">` points to `/blog/<category>/<slug>` (without `/view/`), which renders a 404 page | 108 of 108 articles | Tells Google the "real" version is a page that does not exist. |
 | 3 | `<html lang="en">` on Indonesian content | 122 pages | Wrong language signal. |
 | 4 | No host/protocol normalisation: `http`, `https`, `www`, non-`www`, trailing slash and `/index.html` all answer 200 | every URL | Up to ~8 duplicate variants per page. |
 | 5 | Soft 404: unknown URLs answer HTTP 200 with a "404" page | every unknown URL | Junk URLs can be indexed. |

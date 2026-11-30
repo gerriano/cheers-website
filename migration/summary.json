@@ -6,7 +6,6 @@
   "listed/linked but renders 404 (HTTP 200 soft-404)": 5,
   "canonical points elsewhere": 6,
   "missing meta description": 1,
-  "canonical points elsewhere (to a 404 URL)": 77,
-  "API failed during crawl - content not captured": 31
+  "canonical points elsewhere (to a 404 URL)": 108
  }
 }
