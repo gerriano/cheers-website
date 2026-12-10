@@ -1,0 +1,23 @@
+---
+import Base from '@/layouts/Base.astro';
+import { t } from '@/i18n/utils';
+---
+<Base locale="id" path="/404" title={t('id', '404.title')} description={t('id', '404.body')} noindex>
+  <section class="section">
+    <div class="container measure nf">
+      <p class="code">404</p>
+      <h1>{t('id', '404.title')}</h1>
+      <p>{t('id', '404.body')}</p>
+      <p lang="en">{t('en', '404.body')}</p>
+      <p class="actions">
+        <a class="btn btn--primary" href="/">{t('id', '404.cta')}</a>
+        <a class="btn btn--ghost" href="/en" lang="en">{t('en', '404.cta')}</a>
+      </p>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { text-align: center; padding-block: var(--space-16); }
+  .code { font-family: var(--font-display); font-size: clamp(4rem, 18vw, 10rem); font-weight: 800; line-height: 1; margin: 0; color: var(--brand); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: center; }
+</style>

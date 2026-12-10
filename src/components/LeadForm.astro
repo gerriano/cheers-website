@@ -1,0 +1,128 @@
+---
+// Lead capture form (gallon subscription, HORECA, distributor).
+// Portable by design: posts JSON to PUBLIC_LEAD_ENDPOINT (provided by the IT team at cutover,
+// e.g. a mailer that forwards to the internal sales/call-centre inbox). When no endpoint is
+// configured (staging), it falls back to WhatsApp with the form contents prefilled, so no lead is lost.
+import { CONTACT, SUBSCRIPTION_REGIONS } from '@/config/site';
+import type { Locale } from '@/i18n/ui';
+
+type LeadType = 'langganan-galon' | 'horeca' | 'distributor';
+interface Props { locale: Locale; type: LeadType; id?: string }
+const { locale, type, id = `lead-${type}` } = Astro.props;
+const endpoint = import.meta.env.PUBLIC_LEAD_ENDPOINT ?? '';
+
+const T = {
+  id: {
+    name: 'Nama lengkap', phone: 'Nomor WhatsApp', email: 'Email (opsional)', city: 'Kota / kecamatan',
+    region: 'Area layanan', qty: 'Perkiraan galon per minggu', business: 'Nama usaha', businessType: 'Jenis usaha',
+    volume: 'Perkiraan kebutuhan per bulan', message: 'Catatan (opsional)', area: 'Area distribusi yang diminati',
+    submit: 'Kirim', sending: 'Mengirim…', ok: 'Terima kasih! Tim kami akan menghubungimu melalui WhatsApp/telepon.',
+    err: 'Gagal mengirim. Silakan coba lagi atau hubungi kami lewat WhatsApp.', required: 'wajib',
+    consent: 'Saya setuju dihubungi oleh tim Cheers terkait permintaan ini.',
+    types: ['Hotel', 'Restoran', 'Kafe', 'Kantor', 'Katering / Event', 'Lainnya'],
+    waIntro: { 'langganan-galon': 'Halo Cheers, saya ingin berlangganan galon.', horeca: 'Halo Cheers, saya tertarik dengan Cheers untuk bisnis (HORECA).', distributor: 'Halo Cheers, saya tertarik menjadi distributor.' },
+  },
+  en: {
+    name: 'Full name', phone: 'WhatsApp number', email: 'Email (optional)', city: 'City / district',
+    region: 'Service area', qty: 'Estimated gallons per week', business: 'Business name', businessType: 'Business type',
+    volume: 'Estimated monthly volume', message: 'Notes (optional)', area: 'Distribution area of interest',
+    submit: 'Send', sending: 'Sending…', ok: 'Thank you! Our team will contact you via WhatsApp/phone.',
+    err: 'Could not send. Please try again or contact us on WhatsApp.', required: 'required',
+    consent: 'I agree to be contacted by the Cheers team about this request.',
+    types: ['Hotel', 'Restaurant', 'Cafe', 'Office', 'Catering / Event', 'Other'],
+    waIntro: { 'langganan-galon': 'Hi Cheers, I would like a gallon subscription.', horeca: 'Hi Cheers, I am interested in Cheers for my business (HORECA).', distributor: 'Hi Cheers, I am interested in becoming a distributor.' },
+  },
+}[locale];
+---
+<form class="lead-form" id={id} data-lead-form data-lead-type={type} data-endpoint={endpoint} data-wa={CONTACT.whatsapp} data-wa-intro={T.waIntro[type]} data-msg-ok={T.ok} data-msg-err={T.err} data-msg-sending={T.sending} novalidate>
+  <div class="grid">
+    {(type === 'horeca' || type === 'distributor') && (
+      <label class="field"><span>{T.business} <em>({T.required})</em></span><input name="business" required autocomplete="organization" maxlength="120" /></label>
+    )}
+    {type === 'horeca' && (
+      <label class="field"><span>{T.businessType}</span>
+        <select name="businessType">{T.types.map((o) => <option>{o}</option>)}</select>
+      </label>
+    )}
+    <label class="field"><span>{T.name} <em>({T.required})</em></span><input name="name" required autocomplete="name" maxlength="80" /></label>
+    <label class="field"><span>{T.phone} <em>({T.required})</em></span><input name="phone" type="tel" inputmode="tel" required autocomplete="tel" pattern="[0-9+()\-\s]{9,18}" placeholder="08xx xxxx xxxx" /></label>
+    <label class="field"><span>{T.email}</span><input name="email" type="email" autocomplete="email" maxlength="120" /></label>
+    {type === 'langganan-galon' && (
+      <label class="field"><span>{T.region} <em>({T.required})</em></span>
+        <select name="region" required>{SUBSCRIPTION_REGIONS.map((r) => <option>{r}</option>)}</select>
+      </label>
+    )}
+    <label class="field"><span>{type === 'distributor' ? T.area : T.city} <em>({T.required})</em></span><input name="city" required autocomplete="address-level2" maxlength="120" /></label>
+    {type === 'langganan-galon' && <label class="field"><span>{T.qty}</span><input name="quantity" type="number" min="1" max="500" inputmode="numeric" /></label>}
+    {type === 'horeca' && <label class="field"><span>{T.volume}</span><input name="volume" maxlength="80" /></label>}
+    <label class="field field--wide"><span>{T.message}</span><textarea name="message" rows="3" maxlength="1000"></textarea></label>
+  </div>
+  <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+  <label class="consent"><input type="checkbox" name="consent" required /> <span>{T.consent}</span></label>
+  <button class="btn btn--primary" type="submit">{T.submit}</button>
+  <p class="status" role="status" aria-live="polite"></p>
+</form>
+
+<style>
+  .lead-form { display: grid; gap: var(--space-4); }
+  .grid { display: grid; gap: var(--space-4); }
+  .field { display: grid; gap: var(--space-1); font-size: var(--fs-sm); font-weight: 600; }
+  .field em { font-style: normal; font-weight: 400; color: var(--ink-muted); }
+  .field input, .field select, .field textarea { font: inherit; font-weight: 400; font-size: var(--fs-base); min-height: 48px; padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fff; color: var(--ink); }
+  .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+  .field [aria-invalid='true'] { border-color: #b42318; }
+  .consent { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--fs-sm); color: var(--ink-soft); }
+  .consent input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .status { min-height: 1.5em; margin: 0; font-weight: 600; }
+  .status[data-state='ok'] { color: #1a7f37; }
+  .status[data-state='err'] { color: #b42318; }
+  @media (min-width: 720px) { .grid { grid-template-columns: 1fr 1fr; } .field--wide { grid-column: 1 / -1; } }
+</style>
+
+<script>
+  type DL = { push: (o: Record<string, unknown>) => void };
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-lead-form]')) {
+    const status = form.querySelector<HTMLElement>('.status')!;
+    const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fields = [...form.querySelectorAll<HTMLInputElement>('input, select, textarea')];
+      fields.forEach((f) => f.removeAttribute('aria-invalid'));
+      if (!form.checkValidity()) {
+        const bad = fields.filter((f) => !f.checkValidity());
+        bad.forEach((f) => f.setAttribute('aria-invalid', 'true'));
+        bad[0]?.focus();
+        return;
+      }
+      const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      if (data.website) return; // honeypot
+      delete data.website;
+      const type = form.dataset.leadType!;
+      const payload = { type, page: location.pathname, lang: document.documentElement.lang, submittedAt: new Date().toISOString(), ...data };
+      ((window as unknown as { dataLayer?: DL }).dataLayer)?.push({ event: 'generate_lead', lead_type: type });
+      const endpoint = form.dataset.endpoint;
+      if (!endpoint) {
+        const lines = Object.entries(data).filter(([k, v]) => v && k !== 'consent').map(([k, v]) => `${k}: ${v}`);
+        const text = `${form.dataset.waIntro}\n\n${lines.join('\n')}`;
+        window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+        return;
+      }
+      btn.disabled = true;
+      status.removeAttribute('data-state');
+      status.textContent = form.dataset.msgSending!;
+      try {
+        const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        status.dataset.state = 'ok';
+        status.textContent = form.dataset.msgOk!;
+      } catch {
+        status.dataset.state = 'err';
+        status.textContent = form.dataset.msgErr!;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+</script>

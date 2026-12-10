@@ -1,0 +1,87 @@
+---
+import { t, localizePath } from '@/i18n/utils';
+import type { Locale } from '@/i18n/ui';
+import LangSwitch from './LangSwitch.astro';
+
+interface Props { locale: Locale; path: string; altLocales: Locale[] }
+const { locale, path, altLocales } = Astro.props;
+const L = (p: string) => localizePath(p, locale);
+const current = (p: string) => (p === '/' ? path === '/' : path === p || path.startsWith(p + '/'));
+const nav = [
+  { href: '/brand-story', label: t(locale, 'nav.brandStory') },
+  { href: '/product', label: t(locale, 'nav.products'), children: [
+    { href: '/product/cheers-alkaline', label: 'Cheers Alkaline' },
+    { href: '/product/cheers-natural', label: 'Cheers Natural' },
+    { href: '/product/cheers-galon', label: 'Cheers Galon' },
+  ] },
+  { href: '/blog', label: t(locale, 'nav.blog') },
+  { href: '/sustainability', label: t(locale, 'nav.sustainability') },
+  { href: '/celebration-of-life', label: t(locale, 'nav.celebration') },
+];
+---
+<header class="site-header">
+  <div class="container site-header__bar">
+    <a class="brand" href={L('/')} aria-label={`Cheers — ${t(locale, 'nav.home')}`}>
+      <span class="brand__word">cheers</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="visually-hidden">{t(locale, 'nav.menu')}</span>
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+    </button>
+    <nav id="site-nav" class="site-nav" aria-label="Main">
+      <ul role="list">
+        {nav.map((item) => item.children ? (
+          <li class="has-sub">
+            <span class="site-nav__label">{item.label}</span>
+            <ul role="list" class="sub">
+              {item.children.map((c) => <li><a href={L(c.href)} aria-current={current(c.href) ? 'page' : undefined}>{c.label}</a></li>)}
+            </ul>
+          </li>
+        ) : (
+          <li><a href={L(item.href)} aria-current={current(item.href) ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+      <div class="site-nav__actions">
+        <LangSwitch locale={locale} path={path} altLocales={altLocales} />
+        <a class="btn btn--primary" href={L('/product/cheers-galon') + '#langganan'}>{t(locale, 'cta.subscribe')}</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.nav-toggle');
+  const nav = document.getElementById('site-nav');
+  btn?.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!open));
+    nav?.classList.toggle('is-open', !open);
+  });
+</script>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 50; background: rgb(255 255 255 / 0.92); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
+  .site-header__bar { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); }
+  .brand { text-decoration: none; }
+  .brand__word { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; letter-spacing: -0.03em; color: var(--brand-ink); }
+  .nav-toggle { display: none; width: 48px; height: 48px; border: 0; background: none; border-radius: var(--radius-sm); cursor: pointer; color: var(--ink); }
+  .site-nav { display: flex; align-items: center; gap: var(--space-8); }
+  .site-nav ul { list-style: none; padding: 0; display: flex; gap: var(--space-6); align-items: center; }
+  .site-nav a, .site-nav__label { font-size: var(--fs-sm); font-weight: 600; text-decoration: none; padding-block: var(--space-2); }
+  .site-nav a:hover, .site-nav a[aria-current='page'] { color: var(--brand-ink); }
+  .site-nav__actions { display: flex; align-items: center; gap: var(--space-4); }
+  .has-sub { position: relative; }
+  .has-sub .sub { position: absolute; top: 100%; left: -1rem; flex-direction: column; align-items: stretch; gap: 0; min-width: 14rem; padding: var(--space-2); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-md); opacity: 0; visibility: hidden; translate: 0 6px; transition: opacity var(--dur-base), translate var(--dur-base), visibility var(--dur-base); }
+  .has-sub .sub a { display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); }
+  .has-sub .sub a:hover { background: var(--paper-alt); }
+  .has-sub:hover .sub, .has-sub:focus-within .sub { opacity: 1; visibility: visible; translate: 0 0; }
+  @media (max-width: 64rem) {
+    .nav-toggle { display: inline-grid; place-items: center; }
+    .site-nav { display: none; position: absolute; inset: var(--header-h) 0 auto 0; flex-direction: column; align-items: stretch; gap: var(--space-6); padding: var(--space-6) var(--gutter) var(--space-8); background: var(--paper); border-bottom: 1px solid var(--line); max-height: calc(100dvh - var(--header-h)); overflow-y: auto; }
+    .site-nav.is-open { display: flex; }
+    .site-nav ul { flex-direction: column; align-items: stretch; gap: 0; }
+    .site-nav a, .site-nav__label { display: block; padding-block: var(--space-3); font-size: var(--fs-lg); }
+    .has-sub .sub { position: static; opacity: 1; visibility: visible; translate: none; box-shadow: none; border: 0; padding: 0 0 0 var(--space-4); }
+    .site-nav__actions { flex-direction: column; align-items: stretch; }
+  }
+</style>

@@ -1,0 +1,15 @@
+{
+  "$comment": "Single source of truth for permanent (301) redirects. Generate host configs with: npm run redirects. Every legacy URL not listed here keeps its exact path (see migration/url-inventory.csv).",
+  "canonicalHost": "www.saycheers.com",
+  "redirects": [
+    { "from": "/about", "to": "/brand-story", "why": "legacy dead URL (soft 404)" },
+    { "from": "/celebration", "to": "/celebration-of-life", "why": "legacy dead URL (soft 404)" },
+    { "from": "/the-celebration-of-life", "to": "/celebration-of-life", "why": "legacy dead URL (soft 404)" },
+    { "from": "/cheers-alkaline", "to": "/product/cheers-alkaline", "why": "legacy dead URL (soft 404)" },
+    { "from": "/cheers-natural", "to": "/product/cheers-natural", "why": "legacy dead URL (soft 404)" },
+    { "from": "/blog/search", "to": "/blog", "why": "legacy client-side search page; no static equivalent" },
+    { "from": "/en/blog/search", "to": "/en/blog", "why": "EN equivalent of the above" },
+    { "from": "/index.html", "to": "/", "why": "duplicate of the home page on the legacy server" },
+    { "from": "/server-error", "to": "/", "why": "legacy error page listed in the old sitemap" }
+  ]
+}

@@ -1,0 +1,79 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import ArticleCard from '@/components/ArticleCard.astro';
+import { articlePath, articleLocales, formatDate, getArticles, parts, type Article } from '@/lib/articles';
+import { article as articleLd, breadcrumbs } from '@/lib/schema';
+import { t, localizePath } from '@/i18n/utils';
+
+interface Props { entry: Article }
+const { entry } = Astro.props;
+const { locale, category, slug } = parts(entry);
+const d = entry.data;
+const { Content } = await render(entry);
+const locales = await articleLocales(entry);
+const path = `/blog/view/${category}/${slug}`;
+const related = (await getArticles(locale)).filter((a) => a.id !== entry.id && a.data.category === d.category).slice(0, 3);
+const catLabel = t(locale, `blog.cat.${d.category}` as any);
+---
+<Base
+  locale={locale}
+  path={path}
+  locales={locales}
+  type="article"
+  title={d.title}
+  description={d.description}
+  image={d.cover}
+  imageAlt={d.coverAlt}
+  publishedTime={d.date.toISOString()}
+  jsonLd={[
+    articleLd({ title: d.title, description: d.description, path: articlePath(entry), image: d.cover?.src, date: d.date, updated: d.updated, locale }),
+    breadcrumbs([
+      { name: t(locale, 'nav.home'), path: localizePath('/', locale) },
+      { name: t(locale, 'blog.title'), path: localizePath('/blog', locale) },
+      { name: d.title, path: articlePath(entry) },
+    ]),
+  ]}
+>
+  <article class="post">
+    <header class="container measure post__head" data-reveal-group>
+      <Breadcrumbs items={[{ name: t(locale, 'nav.home'), href: localizePath('/', locale) }, { name: t(locale, 'blog.title'), href: localizePath('/blog', locale) }, { name: catLabel }]} />
+      <h1 data-reveal>{d.title}</h1>
+      <p class="post__meta" data-reveal>
+        {d.author} · <time datetime={d.date.toISOString().slice(0, 10)}>{formatDate(d.date, locale)}</time>
+        {d.readMin && <> · {d.readMin} {t(locale, 'blog.minRead')}</>}
+      </p>
+    </header>
+    {d.cover && (
+      <div class="container post__cover">
+        <Image src={d.cover} alt={d.coverAlt ?? ''} widths={[480, 800, 1200]} sizes="(min-width: 1100px) 1000px, 100vw" loading="eager" fetchpriority="high" />
+      </div>
+    )}
+    <div class="container measure prose">
+      <Content />
+    </div>
+    <footer class="container measure post__foot">
+      <a class="btn btn--ghost" href={localizePath('/blog', locale)}>← {t(locale, 'blog.back')}</a>
+    </footer>
+  </article>
+  {related.length > 0 && (
+    <section class="section section--alt">
+      <div class="container">
+        <h2>{catLabel}</h2>
+        <div class="related" data-reveal-group>{related.map((a) => <ArticleCard entry={a} locale={locale} />)}</div>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .post { padding-block: var(--space-12) var(--space-16); }
+  .post__head h1 { font-size: var(--fs-3xl); line-height: var(--lh-tight); letter-spacing: -0.015em; margin: 0 0 var(--space-3); }
+  .post__meta { color: var(--ink-muted); font-size: var(--fs-sm); }
+  .post__cover { margin-block: var(--space-8); max-width: 1000px; }
+  .post__cover img { width: 100%; height: auto; border-radius: var(--radius-lg); }
+  .post__foot { margin-top: var(--space-12); }
+  .related { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+</style>

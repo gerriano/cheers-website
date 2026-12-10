@@ -1,0 +1,10 @@
+---
+title: "Acidic Body pH Triggers Premature Aging"
+description: "Usually the women began alarmed by the signs of premature aging when at the age of 35 years. The symptoms of aging such as wrinkles and facial began to…"
+date: 2017-01-11
+category: feels-great
+cover: "../../../../assets/blog/covers/ph-tubuh-asam-picu-penuaan-dini.jpg"
+coverAlt: "Acidic Body pH Triggers Premature Aging"
+readMin: 3
+---
+Usually the women began alarmed by the signs of premature aging when at the age of 35 years. The symptoms of aging such as wrinkles and facial began to dull often complained. However, whether Cheers Friends know these symptoms as a result of one of the body's pH is too acidic? The body naturally seeks to balance the levels of acid and alkaline fail to effect a direct effect on these symptoms. The process of balancing the levels of acids and bases is done naturally by the body through the respiratory tract which emit carbon dioxide, urine, and taking calcium from the bones. If acid levels are very uncontrolled, then it could be a malfunction of the three organs. The most visible effect of course is varied symptoms of premature aging are often complained about by most women. Therefore, the consumption of alkaline water like Cheers Alkaline Powered preferable. Cheers Alkaline Powered processed with Alpha Ion Alkalizer (AIA) to produce drinking water with an alkaline pH (8-8.5) which helps neutralize the acid levels in the body. Therefore, it is not surprising that alkaline water is often used as part of a therapeutic beauty treatments in a number of countries. The Japanese people are very familiar with the consumption of alkaline water in their everyday lives. Followed by the United States and several European countries, which also rely on the consumption of alkaline water as part of a healthy lifestyle. Well, Cheers Friends, drinking at least 2 liters Cheers Alkaline Powered per day to help your body fitter, fresher skin, and avoid the risk of a number of diseases. Cheers for healthy and beauty live!

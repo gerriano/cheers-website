@@ -1,0 +1,68 @@
+---
+import { CONTACT, ORG, SOCIAL, MARKETPLACE, SITE_NAME } from '@/config/site';
+import { t, localizePath } from '@/i18n/utils';
+import type { Locale } from '@/i18n/ui';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const L = (p: string) => localizePath(p, locale);
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <div>
+      <p class="site-footer__brand">cheers</p>
+      <p class="site-footer__tag">Better Drinking Water</p>
+      <address>
+        {ORG.legalName}<br />
+        {ORG.address.street}<br />
+        {ORG.address.locality} {ORG.address.postalCode}, {ORG.address.region}, Indonesia
+      </address>
+    </div>
+    <nav aria-label={t(locale, 'footer.links')}>
+      <h2>{t(locale, 'footer.links')}</h2>
+      <ul role="list">
+        <li><a href={L('/')}>{t(locale, 'nav.home')}</a></li>
+        <li><a href={L('/brand-story')}>{t(locale, 'nav.brandStory')}</a></li>
+        <li><a href={L('/sustainability')}>{t(locale, 'nav.sustainability')}</a></li>
+        <li><a href={L('/blog')}>{t(locale, 'nav.blog')}</a></li>
+        <li><a href={L('/celebration-of-life')}>{t(locale, 'nav.celebration')}</a></li>
+      </ul>
+    </nav>
+    <nav aria-label={t(locale, 'footer.products')}>
+      <h2>{t(locale, 'footer.products')}</h2>
+      <ul role="list">
+        <li><a href={L('/product/cheers-alkaline')}>Cheers Alkaline</a></li>
+        <li><a href={L('/product/cheers-natural')}>Cheers Natural</a></li>
+        <li><a href={L('/product/cheers-galon')}>Cheers Galon</a></li>
+        <li><a href={MARKETPLACE.shopee} rel="noopener" target="_blank">Shopee</a></li>
+        <li><a href={MARKETPLACE.tokopedia} rel="noopener" target="_blank">Tokopedia</a></li>
+      </ul>
+    </nav>
+    <div>
+      <h2>{t(locale, 'footer.contact')}</h2>
+      <ul role="list">
+        <li><a href={`tel:${CONTACT.hotline.replace(/[^0-9]/g, '')}`}>{CONTACT.hotlineLabel}</a></li>
+        <li><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
+        <li><a href={SOCIAL.instagram} rel="noopener" target="_blank">Instagram</a></li>
+        <li><a href={SOCIAL.facebook} rel="noopener" target="_blank">Facebook</a></li>
+        <li><a href={SOCIAL.youtube} rel="noopener" target="_blank">YouTube</a></li>
+        <li><a href={SOCIAL.linkedin} rel="noopener" target="_blank">LinkedIn</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container site-footer__base">
+    <p>© {year} {SITE_NAME} · {ORG.legalName}. {t(locale, 'footer.rights')}</p>
+  </div>
+</footer>
+<style>
+  .site-footer { background: var(--ink); color: #c9d4dd; padding-top: var(--space-16); margin-top: var(--space-16); }
+  .site-footer a { text-decoration: none; display: inline-block; padding-block: 0.35rem; }
+  .site-footer a:hover { color: var(--paper); text-decoration: underline; }
+  .site-footer h2 { font-size: var(--fs-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--paper); margin-bottom: var(--space-4); }
+  .site-footer ul { list-style: none; padding: 0; }
+  .site-footer address { font-style: normal; font-size: var(--fs-sm); margin-top: var(--space-6); }
+  .site-footer__grid { display: grid; gap: var(--space-12); grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+  .site-footer__brand { font-family: var(--font-display); font-weight: 800; font-size: 2.25rem; letter-spacing: -0.03em; color: var(--paper); line-height: 1; }
+  .site-footer__tag { font-size: var(--fs-sm); margin-top: var(--space-2); }
+  .site-footer__base { border-top: 1px solid rgb(255 255 255 / 0.12); margin-top: var(--space-12); padding-block: var(--space-6); font-size: var(--fs-xs); }
+</style>

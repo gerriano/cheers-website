@@ -1,0 +1,44 @@
+---
+// New conversion pages (no legacy equivalent). Copy is a functional DRAFT:
+// to be replaced by approved copy from the Cheers marketing team.
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import LeadForm from '@/components/LeadForm.astro';
+import { breadcrumbs } from '@/lib/schema';
+import { t, localizePath, type Locale } from '@/i18n/utils';
+
+interface Props { locale: Locale; kind: 'horeca' | 'distributor' }
+const { locale, kind } = Astro.props;
+const path = `/${kind}`;
+const C = {
+  horeca: {
+    id: { title: 'Cheers untuk Bisnis (Hotel, Restoran, Kafe)', h1: 'Cheers untuk Hotel, Restoran & Kafe', lead: 'Sediakan air minum Cheers untuk tamu dan pelanggan bisnismu. Tinggalkan kontakmu, tim kami akan menghubungi untuk penawaran sesuai kebutuhan.', description: 'Kerja sama pasokan air minum Cheers untuk hotel, restoran, kafe, kantor, dan event. Hubungi tim Cheers untuk penawaran bisnis.' },
+    en: { title: 'Cheers for Business (Hotels, Restaurants, Cafes)', h1: 'Cheers for Hotels, Restaurants & Cafes', lead: 'Serve Cheers drinking water to your guests and customers. Leave your details and our team will contact you with an offer that fits your needs.', description: 'Cheers drinking water supply for hotels, restaurants, cafes, offices and events. Contact the Cheers team for a business offer.' },
+  },
+  distributor: {
+    id: { title: 'Menjadi Distributor Cheers', h1: 'Jadi Distributor Cheers', lead: 'Tertarik mendistribusikan produk Cheers di wilayahmu? Isi formulir berikut dan tim kami akan menghubungimu.', description: 'Daftar menjadi distributor atau agen air minum Cheers di wilayahmu.' },
+    en: { title: 'Become a Cheers Distributor', h1: 'Become a Cheers Distributor', lead: 'Interested in distributing Cheers products in your area? Fill in the form below and our team will contact you.', description: 'Apply to become a Cheers drinking water distributor or agent in your area.' },
+  },
+}[kind][locale];
+---
+<Base
+  locale={locale}
+  path={path}
+  locales={['id', 'en']}
+  title={C.title}
+  description={C.description}
+  jsonLd={[breadcrumbs([{ name: t(locale, 'nav.home'), path: localizePath('/', locale) }, { name: C.h1, path: localizePath(path, locale) }])]}
+>
+  <section class="section">
+    <div class="container measure">
+      <Breadcrumbs items={[{ name: t(locale, 'nav.home'), href: localizePath('/', locale) }, { name: C.h1 }]} />
+      <h1>{C.h1}</h1>
+      <p class="lead">{C.lead}</p>
+      <LeadForm locale={locale} type={kind} />
+    </div>
+  </section>
+</Base>
+<style>
+  h1 { font-size: var(--fs-3xl); line-height: var(--lh-tight); letter-spacing: -0.02em; margin: 0 0 var(--space-3); }
+  .lead { font-size: var(--fs-lg); color: var(--ink-soft); margin-bottom: var(--space-8); }
+</style>

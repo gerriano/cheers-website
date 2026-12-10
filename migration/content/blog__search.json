@@ -1,0 +1,49 @@
+{
+ "old_url": "https://www.saycheers.com/blog/search",
+ "type": "blog-index",
+ "category": "",
+ "published": "",
+ "id": {
+  "title": "Saycheers.com",
+  "description": null,
+  "keywords": null,
+  "og": {},
+  "h1": [],
+  "h2": [
+   "blog.search.title"
+  ],
+  "h3": [],
+  "images": [
+   {
+    "src": "https://www.saycheers.com/assets/logo-galon-BwU2TX2H.png",
+    "alt": "Cheers",
+    "w": 2500,
+    "h": 1147
+   },
+   {
+    "src": "https://www.saycheers.com/assets/logo-galon-BwU2TX2H.png",
+    "alt": "Cheers",
+    "w": 2500,
+    "h": 1147
+   },
+   {
+    "src": "https://www.saycheers.com/assets/logo-galon-BwU2TX2H.png",
+    "alt": "Cheers Logo",
+    "w": 2500,
+    "h": 1147
+   }
+  ],
+  "iframes": [],
+  "text": "blog.search.title\n\nCari artikel..."
+ },
+ "en": {
+  "title": "Saycheers.com",
+  "description": null,
+  "h1": [],
+  "h2": [
+   "blog.search.title"
+  ],
+  "h3": [],
+  "text": "blog.search.title\n\nSearch articles..."
+ }
+}

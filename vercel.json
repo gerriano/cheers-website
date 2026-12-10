@@ -1,0 +1,101 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "saycheers.com"
+        }
+      ],
+      "destination": "https://www.saycheers.com/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/about",
+      "destination": "/brand-story",
+      "statusCode": 301
+    },
+    {
+      "source": "/celebration",
+      "destination": "/celebration-of-life",
+      "statusCode": 301
+    },
+    {
+      "source": "/the-celebration-of-life",
+      "destination": "/celebration-of-life",
+      "statusCode": 301
+    },
+    {
+      "source": "/cheers-alkaline",
+      "destination": "/product/cheers-alkaline",
+      "statusCode": 301
+    },
+    {
+      "source": "/cheers-natural",
+      "destination": "/product/cheers-natural",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/search",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/blog/search",
+      "destination": "/en/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/server-error",
+      "destination": "/",
+      "statusCode": 301
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains"
+        }
+      ]
+    },
+    {
+      "source": "/_astro/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
+}

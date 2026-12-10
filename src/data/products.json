@@ -1,0 +1,261 @@
+[
+  {
+    "slug": "cheers-alkaline",
+    "theme": "alkaline",
+    "name": "Cheers Alkaline",
+    "seo": {
+      "id": {
+        "title": "Cheers Alkaline | Better Drinking Water",
+        "description": "pH atau Potential Hydrogen merupakan konsentrasi ion hidrogen dalam suatu zat yang menentukan tingkat keasaman atau basa. Standar pH adalah 0-14. Sedangkan pH i"
+      },
+      "en": {
+        "title": "Cheers Alkaline | Better Drinking Water",
+        "description": "pH atau Potential Hydrogen merupakan konsentrasi ion hidrogen dalam suatu zat yang menentukan tingkat keasaman atau basa. Standar pH adalah 0-14. Sedangkan pH i"
+      }
+    },
+    "variants": [
+      {
+        "description": "Sexy, Healthy, Easy (SHE). Aggota keluarga baru Cheers yang kecil tapi penuh dengan manfaat. Sangat nyaman dibawa. Bisa kamu masukan ke kantong atau tas tanganmu yang kecil. Cocok untuk bekal makan siang anak bahkan bekal makan siangmu.",
+        "type": "Bottle",
+        "ph": "8.5+",
+        "size": "230 ml",
+        "descriptionEn": "Sexy, Healthy, Easy (SHE). Our tiny but mighty member of the Cheers Family. This mighty bootle is so convenient. You can put it in your pocket or your hand bag. Suitable for your kids lunch box, even yours.",
+        "image": "legacy/products/cheers-alkaline/dgr7ymhbs743pzcr4afx.png"
+      },
+      {
+        "description": "Cocok untuk menemanimu nongkrong atau menikmati secangkir kopi bersama teman dan kolega. Kandungan pH up to 8.5+ di dalamnya membantu meningkatkan daya tahan tubuhmu. Hidup lebih sehat dengan Cheers Alkaline Water.",
+        "type": "Bottle",
+        "ph": "8.5+",
+        "size": "330 ml",
+        "descriptionEn": "Suitable for hanging out or enjoying a cup of coffee with friends and colleagues. The content of pH up to 8.5+ in it helps boost your immune system. Healthier with Cheers Alkaline Water.",
+        "image": "legacy/products/cheers-alkaline/gmwpx1ox9qxdyzish3nq.png"
+      },
+      {
+        "description": "Cocok menemani aktivitasmu setiap hari. Khususnya aktivitas di luar dan olahraga. Sebab, dengan desain botol yang ergonomis Cheers Alkaline Water mudah di bawa kemanapun. Kandungan pH up to 8.5+ di dalamnya membantu meningkatkan daya tahan tubuhmu. Hidup lebih sehat dengan Cheers Alkaline Water.",
+        "type": "Bottle",
+        "ph": "8.5+",
+        "size": "500 ml",
+        "descriptionEn": "Suitable to accompany your activities every day. Especially outdoor activities and sports. Because, with an ergonomic bottle design, Cheers Alkaline Water is easy to carry anywhere. The pH content up to 8.5+ in it helps boost your immune system. Healthier with Cheers Alkaline Water.",
+        "image": "legacy/products/cheers-alkaline/bxdusc7wwigffu9dijcm.png"
+      },
+      {
+        "description": "Cocok menemani trip liburan kamu bersama keluarga agar tetap terhidrasi. Untuk acara berkumpul bersama keluarga atau sahabat pun sangat cocok. Kandungan pH up to 8.5+ di dalamnya membantu meningkatkan daya tahan tubuhmu. Hidup lebih sehat dengan Cheers Alkaline Water.",
+        "type": "Bottle",
+        "ph": "8.5+",
+        "size": "1200 ml",
+        "descriptionEn": "Suitable to accompany your vacation trip with family to stay hydrated. For gatherings with family or friends it is very suitable. The pH content up to 8.5+ in it helps boost your immune system. Healthier with Cheers Alkaline Water.",
+        "image": "legacy/products/cheers-alkaline/hwwcj6xyem6ihyozoyfj.png"
+      }
+    ],
+    "why": {
+      "id": {
+        "heading": "Kenapa Harus Cheers Alkaline?",
+        "paragraphs": [
+          "pH atau Potential Hydrogen merupakan konsentrasi ion hidrogen dalam suatu zat yang menentukan tingkat keasaman atau basa. Standar pH adalah 0-14. Sedangkan pH ideal atau normal untuk manusia adalah 7-7,4. Dengan pH ideal tersebut tubuh lebih punya daya tahan yang tinggi.",
+          "Namun, pH tubuh manusia cenderung menjadi asam (di bawah 7) karena gaya hidup dan pola asupan yang kurang sehat. Kondisi pH tubuh yang terlalu asam membuat daya tahan menurun dan rentan terserang penyakit.",
+          "Perbaiki gaya hidup dan tambah asupan cairan dengan Cheers Alkaline Water (pH 8.5+), bantu menyeimbangkan pH yang terlalu asam menjadi netral sebagaimana standar ideal pH tubuh yang sehat. Cheers Alklaine Water : Drinking Redefined, Alkaline Powered"
+        ]
+      },
+      "en": null
+    },
+    "benefits": {
+      "id": [
+        "Menyeimbangkan pH Tubuh",
+        "Mengoptimalkan Hidrasi Tubuh",
+        "Sebagai Antioksidan Radikal Bebas",
+        "Meningkatkan Metabolisme Tubuh",
+        "Membantu Penyerapan Mineral Lebih Efektif",
+        "Ramah GERD dan Maag"
+      ],
+      "en": null
+    },
+    "legacyImages": [
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/DgR7yMHbs743pzcr4AFX.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/gMWpX1Ox9qxdYzIsh3NQ.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/BxDusc7WWIgFFU9dIJcM.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/hwwcj6xYem6ihYOzoyfj.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/DgR7yMHbs743pzcr4AFX.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/gMWpX1Ox9qxdYzIsh3NQ.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/BxDusc7WWIgFFU9dIJcM.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/hwwcj6xYem6ihYOzoyfj.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/DgR7yMHbs743pzcr4AFX.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/gMWpX1Ox9qxdYzIsh3NQ.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/BxDusc7WWIgFFU9dIJcM.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/hwwcj6xYem6ihYOzoyfj.png"
+    ]
+  },
+  {
+    "slug": "cheers-natural",
+    "theme": "natural",
+    "name": "Cheers Natural",
+    "seo": {
+      "id": {
+        "title": "Cheers Natural | Better Drinking Water",
+        "description": "Diproduksi dari sumber air terlindungi dengan mempertahankan manfaat mineral alam yang baik untuk tubuh. Diproses secara higienis tanpa bahan kimia tambahan, me"
+      },
+      "en": {
+        "title": "Cheers Natural | Better Drinking Water",
+        "description": "The body needs mineral intake to help the body's organs work. For example, helps the growth of tissue and bone, helps work tissue, to help transport nutrients b"
+      }
+    },
+    "variants": [
+      {
+        "description": "Dengan ukuran kecil di dalam cup, Cheers Natural 120ml sangat cocok untuk acara keluarga, menerima tamu atau acara lainnya. Kandungan mineral alamnya baik untuk tubuh kamu.",
+        "type": "Cup",
+        "ph": null,
+        "size": "120 ml",
+        "descriptionEn": "With a small size in a cup, Cheers Natural 120ml is perfect for family events, receiving guests or other events. Contains natural minerals that are good for your body.",
+        "image": "legacy/products/cheers-natural/tgrigrtnbyzkcmyp0y9x.png"
+      },
+      {
+        "description": "Dengan ukuran kecil di dalam cup, Cheers Natural 150ml sangat cocok untuk acara keluarga, menerima tamu atau acara lainnya. Kandungan mineral alamnya baik untuk tubuh kamu.",
+        "type": "Cup",
+        "ph": null,
+        "size": "150 ml",
+        "descriptionEn": "With a small size in a cup, Cheers Natural 150ml is perfect for family events, receiving guests or other events. Contains natural minerals that are good for your body.",
+        "image": "legacy/products/cheers-natural/t8lsrrdvfdpbaamxgaiz.png"
+      },
+      {
+        "description": "Dengan ukuran kecil di dalam cup, Cheers Natural 240 ml sangat cocok untuk acara keluarga, menerima tamu atau acara lainnya. Kandungan mineral alamnya baik untuk tubuh kamu.",
+        "type": "Cup",
+        "ph": null,
+        "size": "240 ml",
+        "descriptionEn": "With a small size in a cup, Cheers Natural 240 ml is perfect for family events, receiving guests or other events. Contains natural minerals that are good for your body.",
+        "image": "legacy/products/cheers-natural/5uuyew58xzsoezihlwrk.png"
+      },
+      {
+        "description": "Mencari pilihan pas untuk acara di rumah hingga dibawa keluar? Cheers Natural 220ml botol pas banget buat acara kumpul-kumpul keluarga atau arisan bareng teman. Kemasannya yang ringkas, pas banget masuk tas kecil cocok juga menemani kamu bepergian. Memiliki mulut botol yang lebar sehingga nyaman diminum.",
+        "type": "Bottle",
+        "ph": null,
+        "size": "220 ml",
+        "descriptionEn": "Looking for the perfect drink option for both home gatherings and on-the-go occasions? Cheers Natural 220ml is an excellent choice for family get-togethers or social gatherings with friends. Its compact bottle fits easily into a small bag, making it a convenient companion for your travels. The wide bottle opening also provides a more comfortable drinking experience.",
+        "image": "legacy/products/cheers-natural/dbh9pkyq2hnuafndlett.png"
+      },
+      {
+        "description": "Dengan ukuran botol yang kecil, cocok untuk menemanimu menikmati secangkir kopi atau brunch bersama teman dan kolega. Kandungan mineral alamnya baik untuk tubuh kamu.",
+        "type": "Bottle",
+        "ph": null,
+        "size": "330 ml",
+        "descriptionEn": "With a small bottle size, perfect for accompanying you to enjoy a cup of coffee or brunch with friends and colleagues. Contains natural minerals that are good for your body.",
+        "image": "legacy/products/cheers-natural/zkrhxitzxhg6v9wxg4cm.png"
+      },
+      {
+        "description": "Cocok untuk menemanimu berburu kuliner. Tidak hanya menghilangkan haus. Mengandung mineral alamnya baik untuk kesehatan tubuh.",
+        "type": "Bottle",
+        "ph": null,
+        "size": "600 ml",
+        "descriptionEn": "Suitable to accompany you on a culinary hunt. Not only does it get rid of thirst. Contains natural minerals that are good for your body.",
+        "image": "legacy/products/cheers-natural/lrqlnffoptpv82rxzuvl.png"
+      },
+      {
+        "description": "Cocok menemani trip liburan kamu bersama keluarga agar tetap terhidrasi. Untuk acara berkumpul bersama keluarga atau sahabat pun sangat cocok. Mengandung mineral alamnya baik untuk kesehatan tubuh.",
+        "type": "Bottle",
+        "ph": null,
+        "size": "1500 ml",
+        "descriptionEn": "Suitable to accompany your vacation trip with family to stay hydrated. For gatherings with family or friends it is very suitable. Contains natural minerals that are good for your body.",
+        "image": "legacy/products/cheers-natural/fc6f5uew5xdozxkakjuz.png"
+      }
+    ],
+    "why": {
+      "id": {
+        "heading": "Kenapa Cheers Natural?",
+        "paragraphs": [
+          "Diproduksi dari sumber air terlindungi dengan mempertahankan manfaat mineral alam yang baik untuk tubuh. Diproses secara higienis tanpa bahan kimia tambahan, menjamin Cheers Natural Spring Water baik untukmu. Healthier, Fresher, Better.",
+          "Tubuh membutuhkan asupan mineral untuk membantu kerja organ tubuh. Seperti, mengatur pertumbuhan jaringan dan tulang, memelihara kerja jaringan syaraf, hingga membantu transport nutrisi antar sel. Mineral dari dalam air lebih mudah diserap oleh tubuh. Cheers Natural Spring Water mengandung mineral alam yang baik untuk kesehatan tubuhmu.",
+          "Cheers Natural Water hadir sebagai air minum segar dan menyehatkan yang mengusung kebaikan mineral alam. Mengandung pH netral, baik dinikmati oleh seluruh keluarga, dari anak-anak hingga orang tua. Kemasannya yang fresh, menghadirkan vibes menyejukkan serta keseimbangan di tengah kesibukan sehari-hari. Hadir dekat dengan alam, Cheers Natural percaya bahwa hidrasi yang baik adalah bagian penting dari hidup yang lebih seimbang. Cheers Natural Water : Healthier, Fresher, Better You!"
+        ]
+      },
+      "en": {
+        "heading": "Why Cheers Natural?",
+        "paragraphs": [
+          "The body needs mineral intake to help the body's organs work. For example, helps the growth of tissue and bone, helps work tissue, to help transport nutrients between cells. Minerals from the air are more easily absorbed by the body. Cheers Natural Spring Water contains natural minerals that are good for your health.",
+          "Produced from protected water sources by maintaining the benefits of natural minerals that are good for the body. Hygienically processed without chemical additives, guaranteeing Cheers Natural Spring Water is GREAT for you. Healthier, fresher, better.",
+          "Cheers Natural Water hadir sebagai air minum segar dan menyehatkan yang mengusung kebaikan mineral alam. Mengandung pH netral, baik dinikmati oleh seluruh keluarga, dari anak-anak hingga orang tua. Kemasannya yang fresh, menghadirkan vibes menyejukkan serta keseimbangan di tengah kesibukan sehari-hari. Hadir dekat dengan alam, Cheers Natural percaya bahwa hidrasi yang baik adalah bagian penting dari hidup yang lebih seimbang. Cheers Natural Water : Healthier, Fresher, Better You!"
+        ]
+      }
+    },
+    "benefits": {
+      "id": [],
+      "en": null
+    },
+    "legacyImages": [
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/TgRiGrtNbyzKcMyp0y9X.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/t8LSrRdVFDPBAaMXgaiz.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/5uUYEw58xZSOeziHlWRK.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/June2026/DbH9PKYq2HNuAFndlETt.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/ZkRHxiTZXhG6V9wXG4cM.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/LrQLnffoPtpV82rXzUvl.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/FC6F5uEW5XdOZXKaKjUZ.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/TgRiGrtNbyzKcMyp0y9X.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/t8LSrRdVFDPBAaMXgaiz.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/5uUYEw58xZSOeziHlWRK.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/June2026/DbH9PKYq2HNuAFndlETt.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/ZkRHxiTZXhG6V9wXG4cM.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/LrQLnffoPtpV82rXzUvl.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/FC6F5uEW5XdOZXKaKjUZ.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/TgRiGrtNbyzKcMyp0y9X.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/t8LSrRdVFDPBAaMXgaiz.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/5uUYEw58xZSOeziHlWRK.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/June2026/DbH9PKYq2HNuAFndlETt.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/ZkRHxiTZXhG6V9wXG4cM.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/LrQLnffoPtpV82rXzUvl.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/March2026/FC6F5uEW5XdOZXKaKjUZ.png"
+    ]
+  },
+  {
+    "slug": "cheers-galon",
+    "theme": "galon",
+    "name": "Cheers Galon",
+    "seo": {
+      "id": {
+        "title": "Cheers Galon | Better Drinking Water",
+        "description": "Menjaga hidrasi tubuh adalah salah satu bentuk perhatian terbaik yang bisa kamu berikan untuk diri sendiri dan keluarga. Namun, tak hanya meredakan rasa haus, k"
+      },
+      "en": {
+        "title": "Cheers Galon | Better Drinking Water",
+        "description": "Menjaga hidrasi tubuh adalah salah satu bentuk perhatian terbaik yang bisa kamu berikan untuk diri sendiri dan keluarga. Namun, tak hanya meredakan rasa haus, k"
+      }
+    },
+    "variants": [
+      {
+        "description": "Menjaga hidrasi tubuh adalah salah satu bentuk perhatian terbaik yang bisa kamu berikan untuk diri sendiri dan keluarga. Namun, tak hanya meredakan rasa haus, kini saatnya beralih ke air minum yang tidak hanya segar, tapi juga memberi manfaat nyata bagi kesehatan",
+        "type": "Galon",
+        "ph": "8.5+",
+        "size": "19.8 L",
+        "descriptionEn": "Menjaga hidrasi tubuh adalah salah satu bentuk perhatian terbaik yang bisa kamu berikan untuk diri sendiri dan keluarga. Namun, tak hanya meredakan rasa haus, kini saatnya beralih ke air minum yang tidak hanya segar, tapi juga memberi manfaat nyata bagi kesehatan",
+        "image": "legacy/products/cheers-galon/es3yj12zt47y2wi0wwla.png"
+      }
+    ],
+    "why": {
+      "id": {
+        "heading": "Kandungan pH Tinggi dengan Harga Terjangkau",
+        "paragraphs": [
+          "Menjaga hidrasi tubuh adalah salah satu bentuk perhatian terbaik yang bisa kamu berikan untuk diri sendiri dan keluarga. Namun, tak hanya meredakan rasa haus, kini saatnya beralih ke air minum yang tidak hanya segar, tapi juga memberi manfaat nyata bagi kesehatan: Cheers Alkaline Galon 19.8L",
+          "Mengandung pH 8.5+, Cheers alkaline galon membantu menjaga keseimbangan pH tubuh, melindungi dari paparan radikal bebas, serta mendukung proses detoksifikasi secara alami. Istimewanya, kamu gak perlu merogoh kocek dalam untuk mendapatkan kemasan galon dengan manfaat kesehatan tersebut.",
+          "Kenapa Harus Pilih Cheers Galon Alkaline?",
+          "Air pH Tinggi (8.5+) Diambil dari sumber terlindungi dan diproduksi melalui proses Alpha Ion Alkalizer menghasikan air minum dengan pH tinggi yang punya banyak manfaat.",
+          "Harga Terjangkau, Kualitas Premium Tidak semua air pH tinggi harus mahal. Cheers Alkaline hadir sebagai solusi ekonomis tanpa mengurangi standar kualitas.",
+          "Praktis untuk Rumah dan Kantor Ukuran 19,8 liter cukup untuk konsumsi harian seluruh anggota keluarga atau tim kerja, dengan desain galon yang kompatibel dengan dispenser modern.",
+          "Ramah Lingkungan Galon Cheers dapat digunakan berulang kali, membantumu mengurangi sampah plastik sekali pakai.",
+          "FREE Ongkir Tidak perlu bingung jika stok galon habis. Tinggal hubungi WA CENTER CHEERS, pesanan galon kamu akan diantar hingga depan rumah, GRATIS ongkos kirim.",
+          "Cocok Untuk Siapa Cheers Galon Alkaline Ini?",
+          "Ibu rumah tangga yang peduli pada kesehatan keluarga",
+          "Profesional di kantor yang ingin tetap segar sepanjang hari",
+          "Komunitas atau organisasi yang membutuhkan air minum berkualitas",
+          "Semua orang yang percaya bahwa hidup sehat itu sederhana dan harus bisa dijangkau siapa saja",
+          "Chat kami di Whatsapp"
+        ]
+      },
+      "en": null
+    },
+    "benefits": {
+      "id": [],
+      "en": null
+    },
+    "legacyImages": [
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/October2025/ES3YJ12zT47y2WI0WWLA.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/October2025/ES3YJ12zT47y2WI0WWLA.png",
+      "https://admin.mikatasagroup.com/storage/app/public/cheers-producttypes/October2025/ES3YJ12zT47y2WI0WWLA.png"
+    ]
+  }
+]
