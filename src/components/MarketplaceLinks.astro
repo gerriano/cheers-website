@@ -1,0 +1,26 @@
+---
+import { Image } from 'astro:assets';
+import { MARKETPLACE } from '@/config/site';
+import { asset } from '@/lib/images';
+interface Props { source: string }
+const { source } = Astro.props;
+const shops = [
+  { name: 'Shopee', href: MARKETPLACE.shopee, logo: asset('legacy/brand/shopee.png') },
+  { name: 'Tokopedia', href: MARKETPLACE.tokopedia, logo: asset('legacy/brand/tokopedia.png') },
+];
+---
+<ul class="shops" role="list">
+  {shops.map((s) => (
+    <li>
+      <a href={s.href} target="_blank" rel="noopener" data-track="marketplace_click" data-marketplace={s.name.toLowerCase()} data-source={source}>
+        {s.logo ? <Image src={s.logo} alt={s.name} width={160} /> : s.name}
+      </a>
+    </li>
+  ))}
+</ul>
+<style>
+  .shops { display: flex; flex-wrap: wrap; gap: var(--space-4); padding: 0; margin: 0; list-style: none; }
+  .shops a { display: grid; place-items: center; min-width: 160px; min-height: 64px; padding: var(--space-3) var(--space-6); background: #fff; border: 1px solid var(--line); border-radius: var(--radius-md); transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+  .shops a:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .shops img { height: 32px; width: auto; }
+</style>

@@ -1,0 +1,181 @@
+{
+  "slug": "brand-story",
+  "legacyUrl": "https://www.saycheers.com/brand-story",
+  "iframes": [],
+  "locales": {
+    "id": {
+      "title": "Brand Story",
+      "description": "Hadir sebagai teman ideal untuk berbagai aktivitasmu, dari meeting penting hingga momen santai sambil ngopi bersama teman dan kolega. Cocok untukmu yang selalu aktif, ceria, dan peduli dengan keseimbangan hidup.",
+      "h1": "Brand Story",
+      "lead": [
+        "Hadir sebagai teman ideal untuk berbagai aktivitasmu, dari meeting penting hingga momen santai sambil ngopi bersama teman dan kolega. Cocok untukmu yang selalu aktif, ceria, dan peduli dengan keseimbangan hidup."
+      ],
+      "sections": [
+        {
+          "eyebrow": null,
+          "heading": "Awal Mula",
+          "body": [
+            "CHEERS adalah manifestasi komitmen PT Atlantic Biruraya yang sudah berdiri sejak 1995 di Pandaan, Jawa Timur untuk memberikan kehidupan melalui air minum sehat berkualitas. Diambil dari sumber mata air terlindungi dengan kandungan mineral alam, CHEERS diproses secara cermat dan higienis dengan teknologi mutakhir sehingga menghasilkan air minum sehat yang terjaga kualitas dan kesegarannya."
+          ],
+          "image": {
+            "src": "legacy/brand-story/story1.jpg",
+            "w": 1025,
+            "h": 683
+          }
+        },
+        {
+          "eyebrow": null,
+          "heading": "Cheers Alkaline Water",
+          "body": [
+            "Melakukan investasi, inovasi dan improvement terus menerus dari segi kualitas dan variasi produk, CHEERS Alkaline Water lahir pada 2013. Dengan keunggulan pada pH air yang lebih tinggi 8.5+, CHEERS Alkaline Water mempunyai banyak manfaat untuk kesehatan."
+          ],
+          "image": {
+            "src": "legacy/brand-story/story2.jpg",
+            "w": 1025,
+            "h": 683
+          }
+        },
+        {
+          "eyebrow": null,
+          "heading": "Cheers Saat Ini",
+          "body": [
+            "Melalui cabang dan agen kami yang tersebar di seluruh nusantara dan mancanegara, CHEERS didistribusikan hingga ke tangan konsumen. Perluasan dan penambahan unit produksi pun terus kami lakukan agar CHEERS bisa selalu dekat dengan para konsumennya.",
+            "CHEERS tak melupakan aspek sosial dan lingkungan dalam setiap proses produksinya. CHEERS mempekerjakan penduduk lokal untuk meningkatkan kesejahteraan mereka. Tak hanya itu, CHEERS menggunakan energi terbarukan ramah lingkungan untuk tetap menjaga kelestarian ekosistem."
+          ],
+          "image": {
+            "src": "legacy/brand-story/story3.jpg",
+            "w": 1025,
+            "h": 716
+          }
+        },
+        {
+          "eyebrow": null,
+          "heading": "Cheers Trail Run",
+          "body": [
+            "Tidak hanya menyediakan air minum berkualitas dengan proses ramah lingkungan, CHEERS juga kerap menginisiasi gerakan untuk mengkampanyekan hidup sehat. Berkolaborasi dengan komunitas-komunitas di Indonesia, CHEERS mengadakan event tahunan CHEERS TRAIL RUN."
+          ],
+          "image": {
+            "src": "legacy/brand-story/story4.jpg",
+            "w": 1025,
+            "h": 683
+          }
+        },
+        {
+          "eyebrow": null,
+          "heading": "Pandemi COVID-19",
+          "body": [
+            "Pada masa pandemi COVID-19, CHEERS berkolaborasi dengan Yayasan Paliatif Surabaya dan Entrepreneur Organization East Java. Kami bersama-sama mengumpulkan dan memberikan donasi berupa alat pelindung diri, oksigen, hingga sembako kepada tenaga medis dan masyarakat yang terdampak pandemi. Donasi disalurkan langsung lewat Pemerintah Kota Surabaya hingga Pemerintah Provinsi Jawa Timur. Tak berhenti di situ, kolaborasi tersebut juga menghasilkan event-event vaksin massal gratis yang berhasil diserap ribuan masyarakat."
+          ],
+          "image": {
+            "src": "legacy/brand-story/story5.jpg",
+            "w": 1025,
+            "h": 651
+          }
+        },
+        {
+          "eyebrow": null,
+          "heading": "Menuju Masa Depan",
+          "body": [
+            "Ke depan, CHEERS ingin terus bersinergi dengan pemerintah dan masyarakat untuk terus mengkampanyekan hidup sehat dan menghasilkan produk dengan proses yang lebih ramah lingkungan."
+          ],
+          "image": {
+            "src": "legacy/brand-story/story6.jpg",
+            "w": 1366,
+            "h": 909
+          }
+        }
+      ],
+      "quote": "Kami akan terus berjalan bersama masyarakat menuju masa depan yang lebih sehat dan berkelanjutan."
+    },
+    "en": {
+      "title": "Brand Story",
+      "description": "Your ideal companion for every activity, from important meetings to casual coffee moments with friends and colleagues. Perfect for those who are always active, cheerful, and care about a balanced lifestyle.",
+      "h1": "Brand Story",
+      "lead": [
+        "Your ideal companion for every activity, from important meetings to casual coffee moments with friends and colleagues. Perfect for those who are always active, cheerful, and care about a balanced lifestyle."
+      ],
+      "sections": [
+        {
+          "eyebrow": null,
+          "heading": "The Beginning",
+          "body": [
+            "CHEERS is the manifestation of PT Atlantic Biruraya’s commitment, established in 1995 in Pandaan, East Java, to provide life through high-quality healthy drinking water. Sourced from protected springs with natural mineral content, CHEERS is carefully and hygienically processed with cutting-edge technology to ensure quality and freshness."
+          ],
+          "image": {
+            "src": "legacy/brand-story/story1.jpg",
+            "w": 1025,
+            "h": 683
+          }
+        },
+        {
+          "eyebrow": null,
+          "heading": "Cheers Alkaline Water",
+          "body": [
+            "Through continuous investment, innovation, and improvement in quality and product variety, CHEERS Alkaline Water was launched in 2013. With a higher pH of 8.5+, CHEERS Alkaline Water offers numerous health benefits."
+          ],
+          "image": {
+            "src": "legacy/brand-story/story2.jpg",
+            "w": 1025,
+            "h": 683
+          }
+        },
+        {
+          "eyebrow": null,
+          "heading": "Cheers Today",
+          "body": [
+            "Through our branches and agents across Indonesia and abroad, CHEERS is distributed directly to consumers. We continue to expand and add production units to ensure CHEERS is always close to its consumers.",
+            "CHEERS never overlooks social and environmental aspects in its production processes. CHEERS employs local communities to improve their welfare. Additionally, CHEERS uses eco-friendly renewable energy to preserve the ecosystem."
+          ],
+          "image": {
+            "src": "legacy/brand-story/story3.jpg",
+            "w": 1025,
+            "h": 716
+          }
+        },
+        {
+          "eyebrow": null,
+          "heading": "Cheers Trail Run",
+          "body": [
+            "Beyond providing high-quality drinking water with eco-friendly processes, CHEERS frequently initiates campaigns to promote healthy living. Collaborating with communities in Indonesia, CHEERS organizes the annual CHEERS TRAIL RUN event."
+          ],
+          "image": {
+            "src": "legacy/brand-story/story4.jpg",
+            "w": 1025,
+            "h": 683
+          }
+        },
+        {
+          "eyebrow": null,
+          "heading": "Pandemic COVID-19",
+          "body": [
+            "During the COVID-19 pandemic, CHEERS collaborated with the Surabaya Palliative Foundation and Entrepreneur Organization East Java. Together, we collected and donated personal protective equipment, oxygen, and essential supplies to healthcare workers and communities affected by the pandemic. Donations were distributed directly through the Surabaya City Government and East Java Provincial Government. Furthermore, these collaborations led to free mass vaccination events that reached thousands of people."
+          ],
+          "image": {
+            "src": "legacy/brand-story/story5.jpg",
+            "w": 1025,
+            "h": 651
+          }
+        },
+        {
+          "eyebrow": null,
+          "heading": "Looking to the Future",
+          "body": [
+            "Moving forward, CHEERS aims to continue collaborating with the government and communities to promote healthy living and produce products with more environmentally friendly processes."
+          ],
+          "image": {
+            "src": "legacy/brand-story/story6.jpg",
+            "w": 1366,
+            "h": 909
+          }
+        }
+      ],
+      "quote": "Kami akan terus berjalan bersama masyarakat menuju masa depan yang lebih sehat dan berkelanjutan."
+    }
+  },
+  "hero": {
+    "src": "legacy/brand-story/water.jpg",
+    "w": 996,
+    "h": 747
+  },
+  "gallery": []
+}

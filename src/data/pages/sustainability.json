@@ -1,0 +1,148 @@
+{
+  "slug": "sustainability",
+  "legacyUrl": "https://www.saycheers.com/sustainability",
+  "iframes": [],
+  "locales": {
+    "id": {
+      "title": "Keberlanjutan",
+      "description": "Komitmen kami untuk masa depan yang berkelanjutan melalui praktik dan inisiatif ramah lingkungan.",
+      "h1": "Keberlanjutan",
+      "lead": [
+        "Komitmen kami untuk masa depan yang berkelanjutan melalui praktik dan inisiatif ramah lingkungan."
+      ],
+      "sections": [
+        {
+          "eyebrow": "CHEERS GREEN PROJECTS",
+          "heading": "Proyek Hijau Cheers",
+          "body": [
+            "Sebagai bagian dari dedikasi jangka panjang untuk kelestarian bumi dan lingkungan sekitar, CHEERS mempunyai Sustainable Green Project yang saat ini sudah mulai kami jalankan guna ekosistem bumi yang lebih terjaga.",
+            "Program gratis untuk konsumen yakni menjemput kembali kemasan botol plastik bekas pakai CHEERS dengan skema pengumpulan stamp. Stamp tersebut dapat ditukarkan menjadi produk setelah mencapai jumlah tertentu. Kami bekerja sama dengan pihak ketiga untuk melakukan daur ulang menjadi barang yang mempunyai nilai ekonomi."
+          ]
+        },
+        {
+          "eyebrow": "OUR SUSTAINABILITY EFFORTS",
+          "heading": "Sustainable Initiatives",
+          "body": [
+            "Discover how Cheers is committed to a sustainable future through innovative programs and partnerships."
+          ]
+        },
+        {
+          "eyebrow": null,
+          "heading": "Produksi Satu Atap",
+          "body": [
+            "Untuk mengurangi jejak karbon yang dihasilkan dalam setiap kali produksi, CHEERS menerapkan produksi satu atap. CHEERS tidak hanya memproduksi air minum dalam kemasan (proses pengisian air), tapi juga membuat kemasannya sendiri dalam satu pabrik."
+          ],
+          "image": {
+            "src": "legacy/sustainability/oneroof.jpg",
+            "w": 465,
+            "h": 576
+          }
+        },
+        {
+          "eyebrow": null,
+          "heading": "Energi Surya",
+          "body": [
+            "CHEERS menjadi pioner industri air minum Jawa Timur yang memanfaatkan panel surya dalam proses produksinya. Pemasangan energi terbarukan tersebut sudah dilakukan di unit produksi CHEERS di Pandaan, Jawa Timur. Hampir 1000 modul panel surya telah terintegrasi dan menghasilkan daya kurang lebih 0.5 megawatt (mWp). Instalasi ini dapat mengurangi emisi karbon hampir 40 ton per bulan.",
+            "Ke depannya, CHEERS ingin memanfaatkan panel surya di semua unit usaha PT Atlantic Biruraya. Kami berkomitmen untuk mencapai 10 megawatt (mWp) dalam pemakaian energi terbarukan di unit usaha PT Atlantic Biruraya (CHEERS)."
+          ],
+          "image": {
+            "src": "legacy/sustainability/solarenergi.jpg",
+            "w": 1025,
+            "h": 461
+          }
+        },
+        {
+          "eyebrow": null,
+          "heading": "Penanaman Pohon",
+          "body": [
+            "Setiap tahun, kami secara rutin menggelar penanaman pohon di daerah resapan air untuk keberlangsungan ekosistem. Event ini kami selenggarakan bersama Pemkab Pasuruan, dibantu komunitas & masyarakat sekitar lereng Gunung Prigen, Pasuruan, Jawa Timur.",
+            "Tidak hanya itu, pada event tahunan kami CHEERS TRAIL RUN kami juga menyelenggarakan kegiatan penanaman pohon di sekitar lokasi acara."
+          ],
+          "image": {
+            "src": "legacy/sustainability/reforest.jpg",
+            "w": 1025,
+            "h": 683
+          }
+        }
+      ],
+      "quote": null
+    },
+    "en": {
+      "title": "Sustainability",
+      "description": "Our commitment to a sustainable future through eco-friendly practices and initiatives.",
+      "h1": "Sustainability",
+      "lead": [
+        "Our commitment to a sustainable future through eco-friendly practices and initiatives."
+      ],
+      "sections": [
+        {
+          "eyebrow": "CHEERS GREEN PROJECTS",
+          "heading": "Cheers Green Projects",
+          "body": [
+            "As part of our long-term dedication to preserving the earth and its environment, CHEERS has launched the Sustainable Green Project to maintain a healthier ecosystem.",
+            "A free program for consumers to collect used CHEERS plastic bottles with a stamp collection scheme. Stamps can be exchanged for products after reaching a certain amount. We collaborate with third parties to recycle these into economically valuable items."
+          ]
+        },
+        {
+          "eyebrow": "OUR SUSTAINABILITY EFFORTS",
+          "heading": "Sustainable Initiatives",
+          "body": [
+            "Discover how Cheers is committed to a sustainable future through innovative programs and partnerships."
+          ]
+        },
+        {
+          "eyebrow": null,
+          "heading": "One-Roof Production",
+          "body": [
+            "To reduce the carbon footprint from production, CHEERS implements one-roof production. We not only produce packaged drinking water but also manufacture our own packaging in a single facility."
+          ],
+          "image": {
+            "src": "legacy/sustainability/oneroof.jpg",
+            "w": 465,
+            "h": 576
+          }
+        },
+        {
+          "eyebrow": null,
+          "heading": "Solar Energy",
+          "body": [
+            "CHEERS is a pioneer in East Java's drinking water industry, utilizing solar panels in production. Nearly 1,000 solar modules are integrated at our Pandaan facility, producing approximately 0.5 megawatts (mWp) and reducing carbon emissions by nearly 40 tons per month.",
+            "In the future, CHEERS aims to use solar panels across all PT Atlantic Biruraya units, targeting 10 megawatts (mWp) in renewable energy usage."
+          ],
+          "image": {
+            "src": "legacy/sustainability/solarenergi.jpg",
+            "w": 1025,
+            "h": 461
+          }
+        },
+        {
+          "eyebrow": null,
+          "heading": "Tree Planting",
+          "body": [
+            "Every year, we organize tree planting in water catchment areas to support ecosystem sustainability, in collaboration with the Pasuruan Regency Government, local communities, and groups around Mount Prigen, Pasuruan, East Java.",
+            "Additionally, during our annual CHEERS TRAIL RUN event, we conduct tree planting activities around the event location."
+          ],
+          "image": {
+            "src": "legacy/sustainability/reforest.jpg",
+            "w": 1025,
+            "h": 683
+          }
+        }
+      ],
+      "quote": null
+    }
+  },
+  "hero": {
+    "src": "legacy/sustainability/water.jpg",
+    "w": 996,
+    "h": 747
+  },
+  "gallery": [
+    {
+      "src": "legacy/sustainability/recycheers.png",
+      "w": 1052,
+      "h": 543,
+      "alt": "Program RecyCheers"
+    }
+  ]
+}

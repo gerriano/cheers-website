@@ -1,0 +1,51 @@
+---
+import '@/styles/global.css';
+import Seo from '@/components/Seo.astro';
+import Gtm from '@/components/Gtm.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import WhatsAppButton from '@/components/WhatsAppButton.astro';
+import { t } from '@/i18n/utils';
+import type { Locale } from '@/i18n/ui';
+import type { ComponentProps } from 'astro/types';
+
+type Props = ComponentProps<typeof Seo> & { theme?: 'company' | 'alkaline' | 'natural' | 'galon' };
+const { theme = 'company', ...seo } = Astro.props;
+const locale: Locale = seo.locale;
+const locales = seo.locales ?? [locale];
+---
+<!doctype html>
+<html lang={locale} data-theme={theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var bot = /bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram/i.test(navigator.userAgent);
+        if (!reduce && !bot) d.classList.add('motion-ok');
+      })();
+    </script>
+    <Seo {...seo} locales={locales} />
+    <Gtm slot="head" />
+  </head>
+  <body>
+    <Gtm slot="body" />
+    <a class="skip-link" href="#main">{t(locale, 'a11y.skip')}</a>
+    <Header locale={locale} path={seo.path} altLocales={locales} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+    <WhatsAppButton locale={locale} />
+    <script>
+      import '@/scripts/motion';
+    </script>
+  </body>
+</html>

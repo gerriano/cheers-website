@@ -1,0 +1,207 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import ArticleCard from '@/components/ArticleCard.astro';
+import MarketplaceLinks from '@/components/MarketplaceLinks.astro';
+import home from '@/data/pages/home.json';
+import products from '@/data/products.json';
+import { asset } from '@/lib/images';
+import { getArticles } from '@/lib/articles';
+import { organization, website } from '@/lib/schema';
+import { CONTACT } from '@/config/site';
+import { t, localizePath, type Locale } from '@/i18n/utils';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const L = (p: string) => localizePath(p, locale);
+
+// Copy carried over from the legacy home page (ID + EN).
+const C = {
+  id: {
+    title: 'Cheers — Air Minum Sehat untuk Gaya Hidup Aktifmu',
+    description: 'Cheers menyediakan air alkali pH 8.5+, air mineral alami, dan galon isi ulang. Hidrasi sehat untuk keluarga Indonesia. Temukan produk Cheers terdekat!',
+    eyebrow: 'Cheers Air Minum Sehat',
+    h1: 'Air Minum Sehat untuk Gaya Hidup Aktifmu',
+    p1: 'CHEERS berasal dari sumber mata air terlindungi yang terjaga kualitas dan kesegarannya. Semua produk CHEERS diproduksi dengan teknologi modern dan higienis tanpa bahan kimia tambahan.',
+    p2: 'Dapatkan kesegaran CHEERS tiap teguknya yang bantu kamu tetap aktif dan lebih sehat di tengah padatnya rutinitas.',
+    whyEyebrow: 'Produk Cheers', whyTitle: 'Kenapa Kami', whyLead: 'CHEERS mempunyai tiga jenis produk yang bisa kamu pilih sesuai kebutuhan:',
+    why: [
+      { title: 'Varian Lengkap dan Sehat', href: '/product/cheers-alkaline' },
+      { title: 'Lebih dari Sekadar Air Minum', href: '/brand-story' },
+      { title: 'Tersertifikasi Industri Hijau', href: '/sustainability' },
+    ],
+    testiEyebrow: 'Testimoni', testiTitle: 'Apa Kata Pengguna Kami', testiLead: 'Kisah Nyata Kesuksesan dan Kepuasan dari Komunitas Kami yang Beragam',
+    blogEyebrow: 'Temukan Informasi Kesehatan dan Hidrasi', blogTitle: 'Blog Cheers', blogMore: 'Lihat semua artikel',
+    findEyebrow: 'Temukan Produk Kami', findTitle: 'Temukan Produk Kami',
+    findLead: 'Dapatkan produk CHEERS dengan lebih mudah dengan WA kami di sini atau belanja online di Tokopedia dan Shopee. CHEERS untuk gaya hidup lebih sehat!',
+    explore: 'Lihat',
+  },
+  en: {
+    title: 'Cheers — Healthy Drinking Water for Your Active Lifestyle',
+    description: 'Cheers offers pH 8.5+ alkaline water, natural mineral water and refillable gallons. Healthy hydration for Indonesian families.',
+    eyebrow: 'Better Drinking Water',
+    h1: 'Healthy Drinking Water for Your Active Lifestyle',
+    p1: 'CHEERS comes from protected springs that maintain quality and freshness. All CHEERS products are produced with modern and hygienic technology without added chemicals.',
+    p2: 'Get the freshness of CHEERS in every sip to help you stay active and healthier amid a busy routine.',
+    whyEyebrow: 'Cheers Products', whyTitle: 'Why Us', whyLead: 'CHEERS has three types of products you can choose according to your needs:',
+    why: [
+      { title: 'Complete and Healthy Variants', href: '/product/cheers-alkaline' },
+      { title: 'More Than Just Drinking Water', href: '/brand-story' },
+      { title: 'Green Industry Certified', href: '/sustainability' },
+    ],
+    testiEyebrow: 'Testimonials', testiTitle: 'What Our Users Say', testiLead: 'Real stories of success and satisfaction from our diverse community',
+    blogEyebrow: 'Discover Health and Hydration Insights', blogTitle: 'Cheers Blog', blogMore: 'See all articles',
+    findEyebrow: 'Find Our Product', findTitle: 'Find Our Product',
+    findLead: 'Get CHEERS products more easily via our WhatsApp or shop online on Tokopedia and Shopee. CHEERS to our healthier lifestyle!',
+    explore: 'Explore',
+  },
+}[locale];
+
+const slideLinks: Record<string, string> = {
+  'Celebration of Life': '/celebration-of-life',
+  'Cheers Alkaline': '/product/cheers-alkaline',
+  'Cheers Natural': '/product/cheers-natural',
+  'Cheers Galon': '/product/cheers-galon',
+};
+const slides = await Promise.all(
+  home.slides.map(async (s, i) => {
+    const wide = asset(s.wide?.src);
+    const tall = asset(s.tall?.src);
+    const w = wide && (await getImage({ src: wide, widths: [960, 1440, 1920], format: 'webp' }));
+    const m = tall && (await getImage({ src: tall, widths: [480, 800], format: 'webp' }));
+    return { label: s.label, href: L(slideLinks[s.label] ?? '/'), w, m, eager: i === 0 };
+  }),
+);
+const latest = (await getArticles(locale)).slice(0, 3);
+const wa = `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(locale === 'id' ? 'Halo Cheers, saya mau pesan.' : 'Hi Cheers, I would like to order.')}`;
+---
+<Base locale={locale} path="/" locales={['id', 'en']} title={C.title} description={C.description} jsonLd={[organization(), website()]}>
+  <section class="hero">
+    <div class="container hero__intro" data-reveal-group>
+      <p class="eyebrow" data-reveal>{C.eyebrow}</p>
+      <h1 data-reveal>{C.h1}</h1>
+      <p class="hero__lead" data-reveal>{C.p1}</p>
+      <div class="hero__actions" data-reveal>
+        <a class="btn btn--primary" href={L('/product/cheers-galon') + '#langganan'}>{t(locale, 'cta.subscribe')}</a>
+        <a class="btn btn--ghost" href="#temukan">{t(locale, 'cta.shop')}</a>
+      </div>
+    </div>
+    <ul class="rail" role="list" aria-label="Cheers">
+      {slides.map((s) => (
+        <li>
+          <a href={s.href} class="slide">
+            <picture>
+              {s.w && <source media="(min-width: 768px)" srcset={s.w.srcSet.attribute} sizes="(min-width: 1200px) 1100px, 90vw" type="image/webp" />}
+              {s.m && <img src={s.m.src} srcset={s.m.srcSet.attribute} sizes="85vw" alt={s.label} width={s.m.attributes.width} height={s.m.attributes.height} loading={s.eager ? 'eager' : 'lazy'} fetchpriority={s.eager ? 'high' : undefined} decoding="async" />}
+            </picture>
+            <span class="slide__label">{s.label} →</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section">
+    <div class="container measure" data-reveal-group>
+      <p class="big" data-reveal>{C.p2}</p>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="container" data-reveal-group>
+      <p class="eyebrow" data-reveal>{C.whyEyebrow}</p>
+      <h2 data-reveal>{C.whyTitle}</h2>
+      <p data-reveal>{C.whyLead}</p>
+      <ul class="products" role="list">
+        {products.map((p) => {
+          const img = asset(p.variants.find((v: any) => v.image)?.image);
+          return (
+            <li data-reveal data-theme={p.theme}>
+              <a href={L(`/product/${p.slug}`)} class="product">
+                {img && <Image src={img} alt="" widths={[240, 400]} sizes="(min-width: 960px) 25vw, 60vw" />}
+                <span>{p.name}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+      <ul class="why" role="list">
+        {C.why.map((w) => <li data-reveal><a href={L(w.href)}>{w.title}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow">{C.testiEyebrow}</p>
+      <h2>{C.testiTitle}</h2>
+      <p>{C.testiLead}</p>
+      <ul class="testis" role="list" data-reveal-group>
+        {home.testimonials.map((x) => {
+          const img = asset(x.photo?.src);
+          return (
+            <li data-reveal>
+              <figure lang="id">
+                <blockquote>“{x.quote}”</blockquote>
+                <figcaption>
+                  {img && <Image src={img} alt="" width={64} height={64} />}
+                  <span><strong>{x.name}</strong><br />{x.role}</span>
+                </figcaption>
+              </figure>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
+  {latest.length > 0 && (
+    <section class="section section--alt">
+      <div class="container">
+        <p class="eyebrow">{C.blogEyebrow}</p>
+        <h2>{C.blogTitle}</h2>
+        <div class="latest" data-reveal-group>{latest.map((a) => <ArticleCard entry={a} locale={locale} />)}</div>
+        <p><a class="btn btn--ghost" href={L('/blog')}>{C.blogMore}</a></p>
+      </div>
+    </section>
+  )}
+
+  <section class="section" id="temukan">
+    <div class="container">
+      <p class="eyebrow">{C.findEyebrow}</p>
+      <h2>{C.findTitle}</h2>
+      <p class="measure">{C.findLead}</p>
+      <p><a class="btn btn--primary" href={wa} target="_blank" rel="noopener" data-track="whatsapp_click" data-source="home_find">{t(locale, 'cta.whatsapp')}</a></p>
+      <MarketplaceLinks source="home" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: var(--space-12) var(--space-8); overflow: hidden; }
+  .hero h1 { font-size: var(--fs-hero); line-height: var(--lh-tight); letter-spacing: -0.025em; margin: 0 0 var(--space-4); max-width: 16ch; }
+  .hero__lead { font-size: var(--fs-lg); color: var(--ink-soft); max-width: 52ch; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+  .rail { display: grid; grid-auto-flow: column; grid-auto-columns: 85%; gap: var(--space-4); padding: var(--space-8) var(--gutter) var(--space-4); margin: 0; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); }
+  .rail li { scroll-snap-align: start; }
+  .slide { position: relative; display: block; border-radius: var(--radius-lg); overflow: hidden; color: #fff; text-decoration: none; }
+  .slide img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+  .slide__label { position: absolute; left: var(--space-4); bottom: var(--space-4); padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill); background: rgb(0 0 0 / 0.55); font-weight: 600; backdrop-filter: blur(6px); }
+  .big { font-family: var(--font-display); font-size: var(--fs-2xl); line-height: var(--lh-snug); font-weight: 800; }
+  .products { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); padding: 0; margin: var(--space-8) 0; }
+  .product { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-6); border-radius: var(--radius-lg); background: #fff; border: 1px solid var(--line); border-top: 6px solid var(--brand); color: var(--ink); text-decoration: none; font-weight: 800; font-size: var(--fs-lg); }
+  .product img { width: 70%; height: auto; aspect-ratio: 1; object-fit: contain; }
+  .why { display: grid; gap: var(--space-3); padding: 0; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .why a { display: block; padding: var(--space-4) var(--space-6); border-radius: var(--radius-md); background: var(--ink); color: #fff; text-decoration: none; font-weight: 600; }
+  .testis { display: grid; grid-auto-flow: column; grid-auto-columns: min(88%, 420px); gap: var(--space-4); padding: var(--space-6) 0 var(--space-4); margin: 0; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .testis li { scroll-snap-align: start; }
+  .testis figure { margin: 0; height: 100%; display: grid; align-content: space-between; gap: var(--space-4); padding: var(--space-6); border-radius: var(--radius-lg); background: var(--paper-alt); }
+  .testis blockquote { margin: 0; font-size: var(--fs-sm); color: var(--ink-soft); }
+  .testis figcaption { display: flex; gap: var(--space-3); align-items: center; font-size: var(--fs-sm); }
+  .testis figcaption img { border-radius: 50%; object-fit: cover; }
+  .latest { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); margin-block: var(--space-6); }
+  @media (min-width: 768px) {
+    .rail { grid-auto-columns: min(1100px, 90%); }
+    .slide img { aspect-ratio: 23 / 9; }
+  }
+</style>

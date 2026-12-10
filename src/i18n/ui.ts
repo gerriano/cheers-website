@@ -1,0 +1,68 @@
+export const LOCALES = ['id', 'en'] as const;
+export type Locale = (typeof LOCALES)[number];
+export const DEFAULT_LOCALE: Locale = 'id';
+export const HREFLANG: Record<Locale, string> = { id: 'id-ID', en: 'en-US' };
+export const OG_LOCALE: Record<Locale, string> = { id: 'id_ID', en: 'en_US' };
+
+export const ui = {
+  id: {
+    'nav.home': 'Beranda',
+    'nav.brandStory': 'Brand Story',
+    'nav.products': 'Produk',
+    'nav.blog': 'Cheers Update',
+    'nav.sustainability': 'Keberlanjutan',
+    'nav.celebration': 'The Celebration of Life',
+    'nav.menu': 'Menu',
+    'nav.close': 'Tutup',
+    'cta.subscribe': 'Langganan Galon',
+    'cta.whatsapp': 'Chat WhatsApp',
+    'cta.shop': 'Beli di Marketplace',
+    'cta.readMore': 'Baca selengkapnya',
+    'blog.title': 'Cheers Update',
+    'blog.lead': 'Pelajari manfaat air minum dan gaya hidup sehat bersama Cheers.',
+    'blog.minRead': 'menit baca',
+    'blog.back': 'Kembali ke Cheers Update',
+    'blog.cat.feels-great': 'Feels Great',
+    'blog.cat.story-of-the-week': 'Story of the Week',
+    'footer.contact': 'Kontak',
+    'footer.links': 'Tautan',
+    'footer.products': 'Produk',
+    'footer.rights': 'Hak cipta dilindungi.',
+    'a11y.skip': 'Langsung ke konten',
+    'lang.switch': 'Ganti bahasa',
+    '404.title': 'Halaman tidak ditemukan',
+    '404.body': 'Halaman yang kamu cari tidak ada atau sudah dipindahkan.',
+    '404.cta': 'Kembali ke beranda',
+  },
+  en: {
+    'nav.home': 'Home',
+    'nav.brandStory': 'Brand Story',
+    'nav.products': 'Products',
+    'nav.blog': 'Cheers Update',
+    'nav.sustainability': 'Sustainability',
+    'nav.celebration': 'The Celebration of Life',
+    'nav.menu': 'Menu',
+    'nav.close': 'Close',
+    'cta.subscribe': 'Gallon Subscription',
+    'cta.whatsapp': 'Chat on WhatsApp',
+    'cta.shop': 'Shop on Marketplace',
+    'cta.readMore': 'Read more',
+    'blog.title': 'Cheers Update',
+    'blog.lead': 'Learn about the benefits of drinking water and a healthy lifestyle with Cheers.',
+    'blog.minRead': 'min read',
+    'blog.back': 'Back to Cheers Update',
+    'blog.cat.feels-great': 'Feels Great',
+    'blog.cat.story-of-the-week': 'Story of the Week',
+    'footer.contact': 'Contact',
+    'footer.links': 'Links',
+    'footer.products': 'Products',
+    'footer.rights': 'All rights reserved.',
+    'a11y.skip': 'Skip to content',
+    'lang.switch': 'Switch language',
+    '404.title': 'Page not found',
+    '404.body': 'The page you are looking for does not exist or has moved.',
+    '404.cta': 'Back to home',
+  },
+} as const;
+
+export type UiKey = keyof (typeof ui)['id'];

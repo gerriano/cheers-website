@@ -1,0 +1,19 @@
+---
+import { localizePath } from '@/i18n/utils';
+import { LOCALES, type Locale } from '@/i18n/ui';
+import { t } from '@/i18n/utils';
+interface Props { locale: Locale; path: string; altLocales: Locale[] }
+const { locale, path, altLocales } = Astro.props;
+// If this page has no version in the other language, link to that language's home.
+const target = (l: Locale) => (altLocales.includes(l) ? localizePath(path, l) : localizePath('/', l));
+---
+<div class="lang" role="group" aria-label={t(locale, 'lang.switch')}>
+  {LOCALES.map((l) => (
+    <a href={target(l)} hreflang={l} lang={l} aria-current={l === locale ? 'true' : undefined}>{l.toUpperCase()}</a>
+  ))}
+</div>
+<style>
+  .lang { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 3px; }
+  .lang a { min-width: 44px; min-height: 36px; display: grid; place-items: center; font-size: var(--fs-xs); font-weight: 600; text-decoration: none; border-radius: var(--radius-pill); }
+  .lang a[aria-current='true'] { background: var(--ink); color: var(--paper); }
+</style>

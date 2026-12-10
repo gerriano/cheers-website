@@ -1,0 +1,132 @@
+---
+import { Image } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import LeadForm from '@/components/LeadForm.astro';
+import MarketplaceLinks from '@/components/MarketplaceLinks.astro';
+import products from '@/data/products.json';
+import { asset } from '@/lib/images';
+import { breadcrumbs, product as productLd } from '@/lib/schema';
+import { CONTACT, SUBSCRIPTION_REGIONS } from '@/config/site';
+import { t, localizePath, type Locale } from '@/i18n/utils';
+
+interface Props { locale: Locale; slug: string }
+const { locale, slug } = Astro.props;
+const p = products.find((x) => x.slug === slug)!;
+const path = `/product/${slug}`;
+const isGalon = slug === 'cheers-galon';
+// Legacy EN content is missing for some blocks: fall back to Indonesian and mark the language.
+const why = (p.why as any)[locale] ?? (p.why as any).id;
+const whyLang = (p.why as any)[locale] ? undefined : 'id';
+const benefits: string[] = (p.benefits as any)[locale] ?? (p.benefits as any).id ?? [];
+const benefitsLang = (p.benefits as any)[locale] ? undefined : 'id';
+const seo = (p.seo as any)[locale];
+const variants = p.variants.map((v: any) => ({ ...v, img: asset(v.image), text: locale === 'en' ? v.descriptionEn ?? v.description : v.description }));
+const heroImg = variants.find((v) => v.img)?.img;
+const C = {
+  id: { variants: 'Pilihan Kemasan', buy: 'Beli Sekarang', buyLead: 'Belanja online di marketplace resmi Cheers, atau pesan lewat WhatsApp.', subTitle: 'Langganan Galon Cheers', subLead: 'Isi data di bawah ini dan tim kami akan menghubungimu untuk jadwal antar.', areas: 'Area layanan', benefits: 'Manfaat' },
+  en: { variants: 'Pack Sizes', buy: 'Buy Now', buyLead: 'Shop online at the official Cheers marketplace stores, or order via WhatsApp.', subTitle: 'Cheers Gallon Subscription', subLead: 'Fill in the form and our team will contact you to schedule delivery.', areas: 'Service areas', benefits: 'Benefits' },
+}[locale];
+const wa = `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(`${locale === 'id' ? 'Halo Cheers, saya mau pesan' : 'Hi Cheers, I would like to order'} ${p.name}`)}`;
+---
+<Base
+  locale={locale}
+  path={path}
+  locales={['id', 'en']}
+  theme={p.theme as any}
+  title={seo.title}
+  description={seo.description}
+  image={heroImg}
+  jsonLd={[
+    productLd({ name: p.name, description: seo.description, path: localizePath(path, locale), images: heroImg ? [heroImg.src] : [], variants: p.variants }),
+    breadcrumbs([{ name: t(locale, 'nav.home'), path: localizePath('/', locale) }, { name: t(locale, 'nav.products'), path: localizePath(path, locale) }, { name: p.name, path: localizePath(path, locale) }]),
+  ]}
+>
+  <section class="p-hero">
+    <div class="container p-hero__grid">
+      <div data-reveal-group>
+        <Breadcrumbs items={[{ name: t(locale, 'nav.home'), href: localizePath('/', locale) }, { name: t(locale, 'nav.products') }, { name: p.name }]} />
+        <h1 data-reveal>{p.name}</h1>
+        {p.variants[0]?.ph && <p class="ph" data-reveal>pH {p.variants[0].ph}</p>}
+        <div class="actions" data-reveal>
+          {isGalon
+            ? <a class="btn btn--primary" href="#langganan">{t(locale, 'cta.subscribe')}</a>
+            : <a class="btn btn--primary" href="#beli">{C.buy}</a>}
+          <a class="btn btn--ghost" href={wa} target="_blank" rel="noopener" data-track="whatsapp_click" data-source="product_hero">{t(locale, 'cta.whatsapp')}</a>
+        </div>
+      </div>
+      {heroImg && <div class="p-hero__media"><Image src={heroImg} alt={p.name} widths={[360, 600, 900]} sizes="(min-width: 960px) 40vw, 80vw" loading="eager" fetchpriority="high" /></div>}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">{C.variants}</h2>
+      <ul class="variants" role="list" data-reveal-group>
+        {variants.map((v) => (
+          <li class="variant" data-reveal>
+            {v.img && <Image src={v.img} alt={`${p.name} ${v.size}`} widths={[240, 400]} sizes="(min-width: 960px) 22vw, 45vw" />}
+            <h3>{v.size} <span>{v.type}</span></h3>
+            {v.ph && <p class="tag">pH {v.ph}</p>}
+            <p>{v.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {why && (
+    <section class="section section--alt">
+      <div class="container measure" lang={whyLang} data-reveal-group>
+        <h2 data-reveal>{why.heading}</h2>
+        {why.paragraphs.map((x: string) => <p data-reveal>{x}</p>)}
+        {benefits.length > 0 && (
+          <>
+            <h3 lang={benefitsLang}>{C.benefits}</h3>
+            <ul class="benefits" role="list" lang={benefitsLang}>{benefits.map((b) => <li data-reveal>{b}</li>)}</ul>
+          </>
+        )}
+      </div>
+    </section>
+  )}
+
+  {isGalon && (
+    <section class="section" id="langganan">
+      <div class="container measure">
+        <h2>{C.subTitle}</h2>
+        <p>{C.subLead}</p>
+        <p class="areas"><strong>{C.areas}:</strong> {SUBSCRIPTION_REGIONS.join(' · ')}</p>
+        <LeadForm locale={locale} type="langganan-galon" />
+      </div>
+    </section>
+  )}
+
+  <section class="section section--alt" id="beli">
+    <div class="container">
+      <h2>{C.buy}</h2>
+      <p>{C.buyLead}</p>
+      <MarketplaceLinks source={`product_${slug}`} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .p-hero { padding-block: var(--space-12); background: linear-gradient(160deg, color-mix(in srgb, var(--brand) 14%, #fff), #fff 70%); }
+  .p-hero__grid { display: grid; gap: var(--space-8); align-items: center; }
+  .p-hero h1 { font-size: var(--fs-hero); line-height: var(--lh-tight); letter-spacing: -0.02em; margin: 0; }
+  .ph { display: inline-block; margin-top: var(--space-4); padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--brand); color: #fff; font-weight: 800; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+  .p-hero__media img { width: 100%; max-width: 520px; height: auto; margin-inline: auto; }
+  .section-title { font-size: var(--fs-2xl); }
+  .variants { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); padding: 0; margin: var(--space-6) 0 0; }
+  .variant { display: grid; align-content: start; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-lg); background: #fff; }
+  .variant img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+  .variant h3 { margin: 0; font-size: var(--fs-xl); }
+  .variant h3 span { font-size: var(--fs-sm); font-weight: 600; color: var(--ink-muted); }
+  .variant p { margin: 0; color: var(--ink-soft); font-size: var(--fs-sm); }
+  .tag { justify-self: start; padding: 2px var(--space-2); border-radius: var(--radius-pill); background: var(--paper-alt); font-weight: 600; }
+  .benefits { display: grid; gap: var(--space-2); padding: 0; }
+  .benefits li { padding: var(--space-3) var(--space-4); border-left: 4px solid var(--brand); background: #fff; border-radius: var(--radius-sm); font-weight: 600; }
+  .areas { color: var(--ink-soft); }
+  @media (min-width: 960px) { .p-hero__grid { grid-template-columns: 1.1fr 0.9fr; } }
+</style>

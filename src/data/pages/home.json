@@ -1,0 +1,108 @@
+{
+  "slides": [
+    {
+      "label": "Celebration of Life",
+      "wide": {
+        "src": "legacy/home/23-9-mix.jpg",
+        "w": 1000,
+        "h": 391
+      },
+      "tall": {
+        "src": "legacy/home/4-5-mix.jpg",
+        "w": 1000,
+        "h": 1200
+      }
+    },
+    {
+      "label": "Cheers Alkaline",
+      "wide": {
+        "src": "legacy/home/23-9-alkaline.jpg",
+        "w": 1000,
+        "h": 391
+      },
+      "tall": {
+        "src": "legacy/home/4-5-alkaline.jpg",
+        "w": 1000,
+        "h": 1200
+      }
+    },
+    {
+      "label": "Cheers Natural",
+      "wide": {
+        "src": "legacy/home/23-9-natural.jpg",
+        "w": 1000,
+        "h": 391
+      },
+      "tall": {
+        "src": "legacy/home/4-5-natural.jpg",
+        "w": 1000,
+        "h": 1200
+      }
+    },
+    {
+      "label": "Cheers Galon",
+      "wide": {
+        "src": "legacy/home/23-9-galon.jpg",
+        "w": 1000,
+        "h": 391
+      },
+      "tall": {
+        "src": "legacy/home/4-5-galon.jpg",
+        "w": 1000,
+        "h": 1200
+      }
+    }
+  ],
+  "testimonials": [
+    {
+      "name": "Dr. Fanny Imannuddin, M.Biomed",
+      "role": "Anti-aging and Wellness Doctor",
+      "quote": "Cheers membantu saya dalam berbagai aktivitas keseharian dan juga keluarga . Dampak yang sangat dirasakan adalah dari kualitas air seni tidak pekat dan tubuh lebih fresh selalu walaupun aktivitas cukup padat. Cheers dengan pH alkali benar-benar membantu saya yang saat ini sedang menjalani Vegan Diet selama kurang lebih 3 bulan belakangan ini. Membuat tidak gampang kembung , pembuangan rutin juga lancar dan pikiran menjadi lebih fokus.",
+      "photo": {
+        "src": "legacy/testimonials/drfanny.jpg",
+        "w": 1080,
+        "h": 1350
+      }
+    },
+    {
+      "name": "Eric Yuwono",
+      "role": "Professional Master of Ceremony & Content Creator",
+      "quote": "Cheers is a part of my daily life! As an active person, the pH 8.5+ gives me that extra boost, especially after workouts or long days under the sun. It’s not just water — it’s hydration I can trust every day❤️",
+      "photo": {
+        "src": "legacy/testimonials/ericyuwono.jpg",
+        "w": 1080,
+        "h": 1440
+      }
+    },
+    {
+      "name": "Andriansyah",
+      "role": "Professional Fustal Athlete",
+      "quote": "Mengkonsumsi mineral dengan kandungan ph 8.5 + yang dimiliki Cheers Water , kondisi badan saya merasa fresh .Jujur tanpa harus di dinginkan,saya merasa minum Cheers Water ini seperti minum air es,segarnya emang berasa banget. Sangat berpengaruh sekali ke kondisi tubuh,karena ngasal minum mineral aja berpengaruh ke kesehatan dan juga konsentrasi dalam berkaktifitas sehari hari bagi saya yang berprofesi sebagai atlet. Cukupi asupan mineral ke tubuh kalian,demi masa depan kalian.",
+      "photo": {
+        "src": "legacy/testimonials/andriansyah2.jpeg",
+        "w": 1024,
+        "h": 1024
+      }
+    },
+    {
+      "name": "Jena Sarita",
+      "role": "Sports Enthusiast, Lecturer and Model",
+      "quote": "Sejak rajin mengkonsumsi Cheers, tubuh aku jadi lebih terhidrasi khususnya ketika aktif berolahraga. Badan yang lemas setelah lari jarak jauh langsung terasa segar karena Cheers menggantikan cairan tubuh kita yang hilang dan mencegah dehidrasi. Tubuhku juga lebih cepat pulih dan meminimalkan risiko kram otot. Terimakasih Cheers!!",
+      "photo": {
+        "src": "legacy/testimonials/jena2.jpg",
+        "w": 1080,
+        "h": 1350
+      }
+    },
+    {
+      "name": "Jeany Angela",
+      "role": "Running Enthusiast",
+      "quote": "setelah minum Cheers Water apalagi setelah latian lari speed session serasa mendapatkan energy lagi! Karena lemes kan capek gitu, tapi kayak dapet booster gitu, terus hidrasi juga terpenuhi, seger banget. Dampak positifnya itu sangat berpengaruh ketika aku habis latian apalagi latianku tiap hari ya seminggu 2x latian speed, wah sangat memberikan booster untuk badanku, gak jadi lemes tapi kalori nol, kan cocok banget buat aku yg lagi diet ini. Terimakasih Cheers Water selalu support saya…",
+      "photo": {
+        "src": "legacy/testimonials/jeanyangela.jpeg",
+        "w": 2000,
+        "h": 3000
+      }
+    }
+  ]
+}

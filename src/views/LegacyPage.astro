@@ -1,0 +1,116 @@
+---
+// Renders the content-only legacy pages (Brand Story, Sustainability, Celebration of Life)
+// from src/data/pages/<slug>.json. Copy is carried over 1:1 from the legacy site.
+import { Image } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import { asset } from '@/lib/images';
+import { breadcrumbs } from '@/lib/schema';
+import { t, localizePath, type Locale } from '@/i18n/utils';
+
+interface Section { eyebrow: string | null; heading: string; body: string[]; image?: { src: string } }
+interface Props { locale: Locale; slug: string }
+const { locale, slug } = Astro.props;
+const pages = import.meta.glob<{ default: any }>('/src/data/pages/*.json', { eager: true });
+const data = pages[`/src/data/pages/${slug}.json`].default;
+const L = data.locales[locale];
+const path = `/${slug}`;
+const hero = asset(data.hero?.src);
+const sections: Section[] = L.sections.filter((s: Section) => s.body.length);
+const video = data.iframes?.find((u: string) => u.includes('youtube.com/embed/'));
+const videoSection: Section | undefined = L.sections.find((s: Section) => !s.body.length);
+---
+<Base
+  locale={locale}
+  path={path}
+  locales={['id', 'en']}
+  title={L.title}
+  description={L.description}
+  image={hero}
+  jsonLd={[breadcrumbs([{ name: t(locale, 'nav.home'), path: localizePath('/', locale) }, { name: L.title, path: localizePath(path, locale) }])]}
+>
+  <section class="page-hero">
+    <div class="container page-hero__grid">
+      <div class="page-hero__text" data-reveal-group>
+        <Breadcrumbs items={[{ name: t(locale, 'nav.home'), href: localizePath('/', locale) }, { name: L.title }]} />
+        <h1 data-reveal>{L.h1}</h1>
+        {L.lead.map((p: string) => <p class="lead" data-reveal>{p}</p>)}
+      </div>
+      {hero && (
+        <div class="page-hero__media">
+          <Image src={hero} alt="" widths={[480, 800, 1200]} sizes="(min-width: 960px) 50vw, 100vw" loading="eager" fetchpriority="high" data-parallax />
+        </div>
+      )}
+    </div>
+  </section>
+
+  {sections.map((s, i) => {
+    const img = asset(s.image?.src);
+    return (
+      <section class:list={['section story', { 'story--flip': i % 2 === 1, 'section--alt': !img && i % 2 === 1 }]}>
+        <div class:list={['container', img ? 'story__grid' : 'measure']} data-reveal-group>
+          <div class="story__text">
+            {s.eyebrow && <p class="eyebrow" data-reveal>{s.eyebrow}</p>}
+            <h2 data-reveal>{s.heading}</h2>
+            {s.body.map((p) => <p data-reveal>{p}</p>)}
+          </div>
+          {img && (
+            <div class="story__media" data-reveal>
+              <Image src={img} alt={s.heading} widths={[400, 700, 1000]} sizes="(min-width: 960px) 45vw, 100vw" />
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  })}
+
+  {data.gallery?.length > 0 && (
+    <section class="section">
+      <div class="container gallery" data-reveal-group>
+        {data.gallery.map((g: { src: string; alt: string }) => {
+          const img = asset(g.src);
+          return img && <Image src={img} alt={g.alt} widths={[360, 600]} sizes="(min-width: 960px) 30vw, 50vw" data-reveal />;
+        })}
+      </div>
+    </section>
+  )}
+
+  {video && (
+    <section class="section section--alt">
+      <div class="container measure">
+        {videoSection?.eyebrow && <p class="eyebrow">{videoSection.eyebrow}</p>}
+        {videoSection && <h2>{videoSection.heading}</h2>}
+        <div class="video">
+          <iframe src={video.replace('youtube.com', 'youtube-nocookie.com')} title={videoSection?.heading ?? L.title} loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {L.quote && (
+    <section class="section">
+      <blockquote class="container measure big-quote" data-reveal>“{L.quote}”</blockquote>
+    </section>
+  )}
+</Base>
+
+<style>
+  .page-hero { padding-block: var(--space-12) var(--space-16); background: var(--paper-alt); overflow: hidden; }
+  .page-hero__grid { display: grid; gap: var(--space-8); align-items: center; }
+  .page-hero h1 { font-size: var(--fs-hero); line-height: var(--lh-tight); letter-spacing: -0.02em; margin: 0 0 var(--space-4); }
+  .lead { font-size: var(--fs-lg); color: var(--ink-soft); max-width: 46ch; }
+  .page-hero__media img { width: 100%; height: auto; border-radius: var(--radius-lg); aspect-ratio: 4 / 3; object-fit: cover; }
+  .story__grid { display: grid; gap: var(--space-8); align-items: center; }
+  .story h2 { font-size: var(--fs-2xl); margin: 0 0 var(--space-4); }
+  .story__media img { width: 100%; height: auto; border-radius: var(--radius-lg); aspect-ratio: 3 / 2; object-fit: cover; }
+  .gallery { display: grid; gap: var(--space-4); grid-template-columns: repeat(2, 1fr); }
+  .gallery img { width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-md); }
+  .video { position: relative; aspect-ratio: 16 / 9; margin-top: var(--space-6); }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: var(--radius-md); }
+  .big-quote { font-family: var(--font-display); font-size: var(--fs-2xl); line-height: var(--lh-snug); font-weight: 800; color: var(--brand-ink); text-align: center; margin-inline: auto; }
+  @media (min-width: 960px) {
+    .page-hero__grid, .story__grid { grid-template-columns: 1fr 1fr; gap: var(--space-16); }
+    .story--flip .story__media { order: -1; }
+    .gallery { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

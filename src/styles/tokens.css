@@ -1,0 +1,76 @@
+/*
+ * Design tokens. PLACEHOLDER values taken from the legacy stylesheet
+ * (brand blue #00AEE6, product colours, Poppins) until the official brand
+ * guideline arrives. Components must use these variables, never raw hex.
+ */
+:root {
+  /* Brand */
+  --brand-company: #00aee6;
+  --brand-alkaline: #ed1c24;
+  --brand-natural: #72bf44;
+  --brand-galon: #2959aa;
+  --brand-accent: #ffca28;
+
+  /* Contextual brand colour; product pages override it via [data-theme]. */
+  --brand: var(--brand-company);
+  /* Text-safe darker shade of the brand colour (#00AEE6 on white is ~2.6:1, fails AA). */
+  --brand-ink: #00739a;
+
+  /* Neutrals */
+  --ink: #0b1620;
+  --ink-soft: #3d4a56;
+  --ink-muted: #5f6b76;
+  --paper: #ffffff;
+  --paper-alt: #f3f8fb;
+  --line: #dde7ee;
+  --focus: #0b63ce;
+
+  /* Typography */
+  --font-display: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-base: 1rem;
+  --fs-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --fs-xl: clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem);
+  --fs-2xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
+  --fs-3xl: clamp(2.25rem, 1.6rem + 3vw, 4.25rem);
+  --fs-hero: clamp(2.75rem, 1.6rem + 5.5vw, 6.5rem);
+  --lh-tight: 1.05;
+  --lh-snug: 1.25;
+  --lh-body: 1.65;
+
+  /* Space (spacious marketing scale) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  --space-section: clamp(4rem, 2.5rem + 6vw, 9rem);
+  --gutter: clamp(1rem, 0.6rem + 2vw, 2.5rem);
+  --container: 80rem;
+  --measure: 42rem;
+
+  /* Shape & depth */
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.75rem;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgb(11 22 32 / 0.06), 0 2px 8px rgb(11 22 32 / 0.06);
+  --shadow-md: 0 8px 30px rgb(11 22 32 / 0.1);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+
+  --header-h: 4.25rem;
+}
+
+[data-theme='alkaline'] { --brand: var(--brand-alkaline); --brand-ink: #c4121a; }
+[data-theme='natural'] { --brand: var(--brand-natural); --brand-ink: #3f7a1f; }
+[data-theme='galon'] { --brand: var(--brand-galon); --brand-ink: var(--brand-galon); }

@@ -1,0 +1,67 @@
+---
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import ArticleCard from '@/components/ArticleCard.astro';
+import { getArticles, CATEGORY_LABEL } from '@/lib/articles';
+import { breadcrumbs } from '@/lib/schema';
+import { t, localizePath, type Locale } from '@/i18n/utils';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const articles = await getArticles(locale);
+const path = '/blog';
+const all = locale === 'id' ? 'Semua' : 'All';
+---
+<Base
+  locale={locale}
+  path={path}
+  locales={['id', 'en']}
+  title={t(locale, 'blog.title')}
+  description={t(locale, 'blog.lead')}
+  jsonLd={[breadcrumbs([{ name: t(locale, 'nav.home'), path: localizePath('/', locale) }, { name: t(locale, 'blog.title'), path: localizePath(path, locale) }])]}
+>
+  <section class="section blog-head">
+    <div class="container">
+      <Breadcrumbs items={[{ name: t(locale, 'nav.home'), href: localizePath('/', locale) }, { name: t(locale, 'blog.title') }]} />
+      <h1>{t(locale, 'blog.title')}</h1>
+      <p class="lead">{t(locale, 'blog.lead')}</p>
+      <div class="filters" role="group" aria-label={locale === 'id' ? 'Filter kategori' : 'Filter by category'} hidden data-filters>
+        <button type="button" aria-pressed="true" data-filter="">{all} ({articles.length})</button>
+        {Object.entries(CATEGORY_LABEL).map(([k, label]) => (
+          <button type="button" aria-pressed="false" data-filter={k}>{label} ({articles.filter((a) => a.data.category === k).length})</button>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container grid" data-reveal-group data-articles>
+      {articles.map((a, i) => <ArticleCard entry={a} locale={locale} eager={i < 3} />)}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .blog-head { padding-bottom: 0; }
+  h1 { font-size: var(--fs-hero); line-height: var(--lh-tight); letter-spacing: -0.02em; margin: 0 0 var(--space-3); }
+  .lead { font-size: var(--fs-lg); color: var(--ink-soft); }
+  .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-6); }
+  .filters button { min-height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-pill); border: 1px solid var(--line); background: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .filters button[aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .grid { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+</style>
+
+<script>
+  // Progressive enhancement: all articles are in the HTML; filters only toggle visibility.
+  const box = document.querySelector<HTMLElement>('[data-filters]');
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-articles] [data-category]')];
+  if (box) {
+    box.hidden = false;
+    box.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-filter]');
+      if (!btn) return;
+      box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      const f = btn.dataset.filter;
+      cards.forEach((c) => (c.hidden = !!f && c.dataset.category !== f));
+    });
+  }
+</script>
