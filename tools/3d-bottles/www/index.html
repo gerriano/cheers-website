@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#888}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+
+const MM = 0.001;
+const SPEC = await (await fetch('spec.json')).json();
+const loader = new THREE.TextureLoader();
+const texCache = {};
+function tex(name, srgb = true) {
+  if (!texCache[name]) {
+    texCache[name] = new Promise(res => loader.load(name, t => {
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 8; res(t);
+    }));
+  }
+  return texCache[name];
+}
+const rgb = c => new THREE.Color().setRGB(c[0] / 255, c[1] / 255, c[2] / 255, THREE.SRGBColorSpace);
+
+// ---------- profile helpers ----------
+function rAt(prof, y) { // prof [[r,y]] ascending y
+  if (y <= prof[0][1]) return prof[0][0];
+  for (let i = 1; i < prof.length; i++) {
+    if (prof[i][1] >= y) {
+      const a = prof[i - 1], b = prof[i], t = (y - a[1]) / Math.max(1e-6, b[1] - a[1]);
+      return a[0] + (b[0] - a[0]) * t;
+    }
+  }
+  return prof[prof.length - 1][0];
+}
+function resample(prof, step) { // uniform in y, keeps shape
+  const y0 = prof[0][1], y1 = prof[prof.length - 1][1], out = [];
+  for (let y = y0; y < y1; y += step) out.push([rAt(prof, y), y]);
+  out.push([prof[prof.length - 1][0], y1]);
+  return out;
+}
+
+// generic surface of revolution with custom radius fn r(y,phi) & uv
+function revolve({ ys, rfn, seg, phi0 = 0, phiLen = Math.PI * 2, uvfn }) {
+  const pos = [], uv = [], idx = [];
+  const cols = seg + 1;
+  for (let i = 0; i < ys.length; i++) {
+    for (let j = 0; j <= seg; j++) {
+      const phi = phi0 + phiLen * j / seg;
+      const r = rfn(ys[i], phi, i, j) * MM;
+      pos.push(r * Math.sin(phi), ys[i] * MM, r * Math.cos(phi));
+      const t = uvfn ? uvfn(ys[i], phi, i, j) : [j / seg, i / (ys.length - 1)];
+      uv.push(t[0], t[1]);
+    }
+  }
+  for (let i = 0; i < ys.length - 1; i++) for (let j = 0; j < seg; j++) {
+    const a = i * cols + j, b = a + cols;
+    idx.push(a, a + 1, b, b, a + 1, b + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+function disc(r, y, seg, up = true) {
+  const g = new THREE.CircleGeometry(r, seg);
+  g.rotateX(up ? -Math.PI / 2 : Math.PI / 2);
+  g.translate(0, y, 0);
+  return g;
+}
+
+
+// ---------- mould detail (procedural, approximated from reference renders) ----------
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function makeSurface(S, prof) {
+  if (S.family === 'glass') return (y, phi, r) => r;
+  const Rmax = Math.max(...prof.map(p => p[0]));
+  const capR = S.cap.r;
+  const L = S.label, ly0 = L.center_y - L.height / 2, ly1 = L.center_y + L.height / 2;
+  // shoulder top = where radius has fallen to ~ neck
+  let yNeck = prof[prof.length - 1][1];
+  for (let i = prof.length - 1; i >= 0; i--) if (prof[i][0] > capR * 1.18) { yNeck = prof[i][1]; break; }
+  const yBase = 9;
+  if (S.family === 'alkaline') {
+    const N = 5, off = Math.PI / N; // two panels symmetric about front
+    const pb = yBase + 7, pt = ly0 - 7; // panel extent
+    return (y, phi, r) => {
+      let d = 0;
+      // fine vertical flutes on shoulder
+      if (y > ly1 + 3 && y < yNeck - 2) {
+        const f = sstep(ly1 + 3, ly1 + 8, y) * (1 - sstep(yNeck - 8, yNeck - 2, y));
+        d += 0.32 * f * Math.pow(0.5 + 0.5 * Math.cos(phi * 72), 2);
+      }
+      // grip panels (stadium) + horizontal ribs outside them
+      const seg = (2 * Math.PI) / N;
+      let a = ((phi - off) % seg + seg) % seg - seg / 2; // angle from panel centre
+      const sx = Math.abs(a) * r;                      // arc mm from centre
+      const w = 0.30 * seg * r;                         // panel half width
+      const yc = Math.min(Math.max(y, pb + w), pt - w);
+      const sd = Math.hypot(sx, y - yc) - w;            // signed distance to stadium
+      if (y > yBase && y < ly0 - 2) {
+        const inside = 1 - sstep(-2.2, 0, sd);
+        d += 1.6 * inside;
+        d -= 0.45 * Math.exp(-Math.pow((sd - 0.9) / 0.8, 2));  // raised rim
+        const rib = Math.pow(0.5 + 0.5 * Math.cos(2 * Math.PI * y / 2.0), 6);
+        const zone = sstep(yBase, yBase + 3, y) * (1 - sstep(ly0 - 5, ly0 - 2, y));
+        d += 0.38 * rib * zone * sstep(0.5, 2.0, sd);
+      }
+      return r - d;
+    };
+  }
+  // natural: stacked chevron facets ("mountain" steps) on body and shoulder
+  const N = 5;
+  return (y, phi, r) => {
+    let d = 0;
+    const seg = (2 * Math.PI) / N;
+    const a = ((phi) % seg + seg * 1.5) % seg - seg / 2;  // peak at front (phi = 0)
+    const tri = 1 - Math.abs(a) / (seg / 2);              // 1 at centre, 0 at seam
+    const zoneB = y > yBase + 2 && y < ly0 - 4;
+    const zoneS = y > ly1 + 4 && y < yNeck - 3;
+    if (zoneB || zoneS) {
+      const y0 = zoneB ? yBase + 2 : ly1 + 4, y1 = zoneB ? ly0 - 4 : yNeck - 3;
+      const span = y1 - y0, n = Math.max(2, Math.round(span / (zoneB ? 15 : 11)));
+      const pitch = span / n, A = pitch * 0.55;
+      const t = ((y - y0 - A * tri) / pitch % 1 + 1) % 1;  // 0..1 within a chevron band
+      const step = 1.4 * (1 - t) * sstep(0, 0.08, t);       // stepped facet
+      const fade = sstep(y0, y0 + 2, y) * (1 - sstep(y1 - 2, y1, y));
+      d += step * fade;
+      d += 0.6 * fade * (1 - sstep(0.0, 0.05, 1 - Math.abs(a) / (seg / 2) )); // crease at seams
+    }
+    return r - d;
+  };
+}
+
+// ---------- materials ----------
+function pmat(o) { return new THREE.MeshPhysicalMaterial(o); }
+function makeMaterials(fam) {
+  const glass = fam === 'glass';
+  return {
+    shell: pmat({
+      name: glass ? 'glass' : 'pet', color: glass ? 0xeaf6f1 : 0xffffff,
+      metalness: 0, roughness: 0.02, transparent: true, opacity: glass ? 0.10 : 0.08,
+      ior: glass ? 1.52 : 1.57, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: 0.03,
+      side: THREE.DoubleSide, depthWrite: false,
+    }),
+    water: pmat({
+      name: 'water', color: 0xffffff, metalness: 0, roughness: 0.0, transmission: 1,
+      ior: 1.33, thickness: 0.05, attenuationColor: new THREE.Color(glass ? 0xd6efe6 : 0xdbeefa),
+      attenuationDistance: 0.6, specularIntensity: 1,
+    }),
+  };
+}
+
+// ---------- bottle builder ----------
+async function buildBottle(id, { forRender = false, seg = 128 } = {}) {
+  /* seg may be overridden per family below */
+  const S = SPEC[id], fam = S.family, glass = fam === 'glass';
+  const root = new THREE.Group(); root.name = id;
+  const M = makeMaterials(fam);
+  const prof = resample(S.profile, forRender ? 0.25 : 0.4);
+  const ys = prof.map(p => p[1]);
+  const yTop = ys[ys.length - 1];
+  const surf = makeSurface(S, prof);
+  seg = fam === 'glass' ? seg : (forRender ? 240 : 160);
+
+  // outer shell (closed bottom)
+  const shellG = revolve({ ys: [0, ...ys], rfn: (y, phi, i) => (i === 0 ? 0 : surf(y, phi, prof[i - 1][0])), seg });
+  const shell = new THREE.Mesh(shellG, M.shell); shell.name = 'bottle'; shell.renderOrder = 3;
+  root.add(shell);
+
+  // water inside
+  const wall = glass ? 3.0 : 0.45, baseT = glass ? 7 : 1.5;
+  const fillY = glass ? S.cap.y0 - 22 : S.cap.y0 - 8;
+  const wys = [], wrs = [];
+  for (const [r, y] of prof) if (y >= baseT && y <= fillY) { wys.push(y); wrs.push(r); }
+  const wG = revolve({ ys: [baseT, ...wys, fillY], seg,
+    rfn: (y, phi, i) => (i === 0 ? 0 : i === wys.length + 1 ? 0 : Math.max(0.5, surf(y, phi, wrs[i - 1]) - wall)) });
+  const water = new THREE.Mesh(wG, M.water); water.name = 'water';
+  root.add(water);
+
+  // cap
+  const c = S.cap, capR = c.r, capCol = rgb(fam === 'alkaline' ? [228, 18, 24] : fam === 'natural' ? [52, 196, 168] : c.color);
+  const capMat = glass
+    ? pmat({ name: 'cap', color: capCol, metalness: 0.9, roughness: 0.28 })
+    : pmat({ name: 'cap', color: capCol, metalness: 0, roughness: 0.35, clearcoat: 0.3 });
+  const ribs = glass ? 0 : 120;
+  const capYs = [];
+  const nY = 24;
+  for (let k = 0; k <= nY; k++) capYs.push(c.y0 + (c.y1 - c.y0 - 1.2) * k / nY);
+  const capSide = revolve({ ys: capYs, seg: ribs ? ribs * 4 : seg,
+    rfn: (y, phi) => {
+      let r = capR;
+      if (ribs) { const s = Math.cos(phi * ribs); r -= 0.35 * (s > 0 ? 0 : 1) * Math.min(1, Math.abs(s) * 4); }
+      if (!ribs) { // ROPP thread rings on aluminium cap
+        const t = (y - c.y0) / (c.y1 - c.y0);
+        if (t > 0.12 && t < 0.62) r -= 0.45 * Math.max(0, Math.sin(t * Math.PI * 9));
+      }
+      return r;
+    } });
+  const capTopEdge = revolve({ ys: [c.y1 - 1.2, c.y1 - 0.5, c.y1], seg,
+    rfn: (y, phi, i) => [capR, capR - 0.3, capR - 1.2][i] });
+  const capTop = disc((capR - 1.2) * MM, c.y1 * MM, seg);
+  // remap top uv for texture (circle geometry uv already 0..1 planar)
+  const capG = new THREE.Group(); capG.name = 'cap';
+  capG.add(new THREE.Mesh(capSide, capMat), new THREE.Mesh(capTopEdge, capMat));
+  let topMat = capMat;
+  if (glass) {
+    topMat = pmat({ name: 'cap_top', map: await tex('cap_glass_top.png'), metalness: 0.85, roughness: 0.3 });
+    const g = capTop; g.rotateY(Math.PI); // logo upright when viewed from front/top
+  }
+  capG.add(new THREE.Mesh(capTop, topMat));
+  // neck ring / tamper band for PET
+  if (!glass) {
+    const tb = revolve({ ys: [c.y0 - 2.2, c.y0 - 0.2], seg, rfn: () => capR - 0.2 });
+    capG.add(new THREE.Mesh(tb, capMat));
+    const nr = revolve({ ys: [c.y0 - 4.6, c.y0 - 4.4, c.y0 - 3.4, c.y0 - 3.2], seg,
+      rfn: (y, p, i) => [capR - 2.5, capR + 1.4, capR + 1.4, capR - 2.5][i] });
+    const ring = new THREE.Mesh(nr, M.shell); ring.name = 'neck_ring'; root.add(ring);
+  }
+  root.add(capG);
+
+  // label (PET) or emblem (glass)
+  if (S.label) {
+    const L = S.label, t = await tex(L.tex);
+    const H = L.height, cy = L.center_y, y0 = cy - H / 2, y1 = cy + H / 2;
+    const uLogo = fam === 'alkaline' ? 0.30 : 0.33;
+    const frac = (L.length - 6) / L.length;
+    const phi0 = -uLogo / frac * Math.PI * 2;
+    const lys = []; for (let k = 0; k <= 40; k++) lys.push(y0 + H * k / 40);
+    const lg = revolve({ ys: lys, seg, phi0,
+      rfn: (y) => rAt(prof, y) + 0.25,
+      uvfn: (y, phi, i, j) => [frac * j / seg, (y - y0) / H] });
+    const lm = pmat({ name: 'label', map: t, transparent: true, side: THREE.DoubleSide, roughness: 0.5,
+      clearcoat: 0.35, clearcoatRoughness: 0.12, envMapIntensity: 0.3, specularIntensity: 0.6, depthWrite: false });
+    const label = new THREE.Mesh(lg, lm); label.name = 'label'; label.renderOrder = 2;
+    root.add(label);
+    if (forRender) { // opaque back copy so it is visible refracted through the water
+      const bm = pmat({ map: t, side: THREE.BackSide, alphaTest: 0.5, roughness: 0.6 });
+      const back = new THREE.Mesh(lg, bm); back.name = 'label_back_render_only';
+      root.add(back);
+    }
+  }
+  if (S.emblem) {
+    const E = S.emblem, t = await tex(E.tex);
+    const W = E.width, H = W * 300 / 570, cy = E.center_y;
+    const rr = rAt(prof, cy) + 0.15;
+    const ang = W / rr;
+    const lys = []; for (let k = 0; k <= 30; k++) lys.push(cy - H / 2 + H * k / 30);
+    const eg = revolve({ ys: lys, seg: 64, phi0: -ang / 2, phiLen: ang,
+      rfn: (y) => rAt(prof, y) + 0.15, uvfn: (y, phi, i, j) => [j / 64, i / 30] });
+    const em = pmat({ name: 'emblem_print', map: t, transparent: true, roughness: 0.5, depthWrite: false, side: THREE.DoubleSide });
+    const e = new THREE.Mesh(eg, em); e.name = 'emblem'; e.renderOrder = 2;
+    root.add(e);
+  }
+  root.userData = { id, ml: S.ml, family: fam, height_mm: c.y1, diameter_mm: Math.max(...prof.map(p => p[0])) * 2 };
+  return root;
+}
+
+// ---------- renderer ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false });
+renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.NoToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.transmissionResolutionScale = 1.0;
+document.body.appendChild(renderer.domElement);
+const pmrem = new THREE.PMREMGenerator(renderer);
+function studioEnv() {
+  const sc = new THREE.Scene();
+  const room = new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: 0x2a2d31, side: THREE.BackSide }));
+  sc.add(room);
+  const box = (w, h, x, y, z, ry, I) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(I, I, I), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); sc.add(m); };
+  box(1.2, 6, -4.5, 0.5, 1.5, 0, 6);   // left strip
+  box(1.2, 6, 4.5, 0.5, 1.5, 0, 5);    // right strip
+  box(5, 5, 0, 4.9, 0, 0, 3);          // top softbox
+  box(3, 2, 0, 0.5, 4.9, 0, 1.2);      // front fill
+  box(2, 6, 0, 0.5, -4.9, 0, 2.5);     // back rim
+  return pmrem.fromScene(sc, 0.03).texture;
+}
+const envTex = studioEnv();
+
+function makeScene() {
+  const scene = new THREE.Scene();
+  scene.environment = envTex;
+  scene.environmentIntensity = 1.0;
+  const key = new THREE.DirectionalLight(0xffffff, 1.25); key.position.set(-2, 3, 3); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffffff, 0.7); rim.position.set(3, 2, -2); scene.add(rim);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+  return scene;
+}
+
+// "black flags" seen only through refraction (like a product photographer's flags)
+const flagTex = (() => {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 8;
+  const g = c.getContext('2d'); const im = g.createImageData(512, 8);
+  for (let x = 0; x < 512; x++) {
+    const u = Math.abs(x / 511 - 0.5) * 2; // 0 centre .. 1 edge
+    const k = sstepJS(0.03, 0.26, u) * (1 - 0.4 * sstepJS(0.55, 0.9, u));
+    const v = Math.round(255 * (1 - 0.62 * k));
+    for (let y = 0; y < 8; y++) { const i = (y * 512 + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+  }
+  g.putImageData(im, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t;
+})();
+function sstepJS(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+function flagCard(o, scene, opts) {
+  const D = o.userData.diameter_mm, H = o.userData.height_mm;
+  const W = D * (opts.flagW || 2.2);
+  const m = new THREE.MeshBasicMaterial({ map: flagTex, toneMapped: false, depthWrite: false });
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(W * MM, H * 1.3 * MM), m);
+  card.position.set(o.position.x, H * 0.5 * MM, -D * (opts.flagZ || 1.6) * MM);
+  card.onBeforeRender = (r) => {
+    const inTransmission = r.getRenderTarget() !== null;
+    m.colorWrite = opts.flagDebug ? true : inTransmission;
+    if (scene.background && scene.background.isColor) m.color.copy(scene.background);
+  };
+  card.name = 'flag_render_only';
+  return card;
+}
+
+// layout: array of ids, placed left->right on x, spacing gap(mm)
+async function stage(ids, opts = {}) {
+  const { yaw = 0, gap = 18 } = opts;
+  const scene = makeScene();
+  const objs = [];
+  for (const id of ids) objs.push(await buildBottle(id, { forRender: true }));
+  let x = 0; const ws = objs.map(o => o.userData.diameter_mm);
+  const total = ws.reduce((a, b) => a + b, 0) + gap * (ws.length - 1);
+  x = -total / 2;
+  objs.forEach((o, i) => {
+    o.position.x = (x + ws[i] / 2) * MM; x += ws[i] + gap; o.rotation.y = yaw; scene.add(o);
+    if (opts.flags !== false) scene.add(flagCard(o, scene, opts));
+  });
+  if (opts.hide) scene.traverse(o => { if (opts.hide.includes(o.name)) o.visible = false; });
+  const H = Math.max(...objs.map(o => o.userData.height_mm));
+  return { scene, objs, W: total, H };
+}
+
+function camFor(W, H, aspect, { elev = 4, fov = 18, margin = 1.10 } = {}) {
+  const cam = new THREE.PerspectiveCamera(fov, aspect, 0.01, 50);
+  const halfV = THREE.MathUtils.degToRad(fov / 2);
+  const needH = H * MM * margin, needW = W * MM * margin;
+  const distV = needH / 2 / Math.tan(halfV), distW = needW / 2 / (Math.tan(halfV) * aspect);
+  const d = Math.max(distV, distW) + 0.06;
+  const e = THREE.MathUtils.degToRad(elev);
+  const target = new THREE.Vector3(0, H * MM / 2, 0);
+  cam.position.set(0, target.y + Math.sin(e) * d, Math.cos(e) * d);
+  cam.lookAt(target);
+  return cam;
+}
+
+function grab() { return renderer.domElement.toDataURL('image/png'); }
+
+// renders the same view on black and on white (for difference matting)
+window.renderPair = async (ids, w, h, opts = {}) => {
+  renderer.setSize(w, h);
+  const { scene, W, H } = await stage(ids, opts);
+  const cam = camFor(W, H, w / h, opts);
+  const out = {};
+  for (const [k, col] of [['black', 0x000000], ['white', 0xffffff]]) {
+    scene.background = new THREE.Color(col);
+    renderer.render(scene, cam); out[k] = grab();
+  }
+  if (opts.studio) {
+    scene.background = new THREE.Color(opts.studio);
+    renderer.render(scene, cam); out.studio = grab();
+  }
+  return out;
+};
+
+window.exportGLB = async (id) => {
+  const obj = await buildBottle(id, { forRender: false, seg: 96 });
+  const scene = new THREE.Scene(); scene.add(obj);
+  const exp = new GLTFExporter();
+  const buf = await exp.parseAsync(scene, { binary: true, maxTextureSize: 2048 });
+  const bytes = new Uint8Array(buf); let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return { b64: btoa(s), info: obj.userData };
+};
+window.SPEC = SPEC; window.dbg = { THREE, renderer, stage, camFor };
+window.ready = true;
+</script></body></html>
