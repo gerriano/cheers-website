@@ -66,11 +66,12 @@ function revolve({ ys, rfn, seg, phi0 = 0, phiLen = Math.PI * 2, uvfn }) {
   return g;
 }
 // revolve with explicit angle list; rows = [[y, r], ...]
-function revolveGrid(rows, phis, rfn) {
+function revolveGrid(rows, phis, rfn, uvfn) {
   const pos = [], uv = [], idx = [], cols = phis.length;
   for (let i = 0; i < rows.length; i++) for (let j = 0; j < cols; j++) {
     const phi = phis[j], y = rows[i][0], r = rfn(y, phi, rows[i][1]) * MM;
-    pos.push(r * Math.sin(phi), y * MM, r * Math.cos(phi)); uv.push(j / (cols - 1), i / (rows.length - 1));
+    pos.push(r * Math.sin(phi), y * MM, r * Math.cos(phi));
+    if (uvfn) uv.push(...uvfn(y, phi)); else uv.push(j / (cols - 1), i / (rows.length - 1));
   }
   for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < cols - 1; j++) {
     const a = i * cols + j, b = a + cols; idx.push(a, a + 1, b, b, a + 1, b + 1);
@@ -114,8 +115,13 @@ async function glassShell(S, prof, ys, seg, forRender) {
   const drows = []; for (let i = 0; i <= nY; i++) { const y = yA + (yB - yA) * i / nY; drows.push([y, rAt(prof, y)]); }
   const dphis = []; for (let j = 0; j <= nP; j++) dphis.push(-ph + 2 * ph * j / nP);
   const v0 = cy - H / 2;
-  const D = revolveGrid(drows, dphis, (y, phi, r) => r - E.dmax * hs(0.5 + phi * rc / W, (y - v0) / H));
-  return [A, B, C, D];
+  const dep = (y, phi) => E.dmax * hs(0.5 + phi * rc / W, (y - v0) / H);
+  const D = revolveGrid(drows, dphis, (y, phi, r) => r - dep(y, phi));
+  // K10 grey overlay on the debossed areas (opacity map 5-10 %), 0.03 mm above the deboss floor
+  const T = revolveGrid(drows, dphis, (y, phi, r) => r - dep(y, phi) + 0.03,
+    (y, phi) => [0.5 + phi * rc / W, (y - v0) / H]);
+  T.computeVertexNormals();
+  return { parts: [A, B, C, D], tint: T };
 }
 function disc(r, y, seg, up = true) {
   const g = new THREE.CircleGeometry(r, seg);
@@ -269,7 +275,13 @@ function polarGrid(nu, seg, fn) {
 // u = rho / rim radius (0 centre .. 1 rim, where the side wall starts at y = 0)
 function baseHeightFn(S, R0) {
   if (S.family === 'glass') {          // drawing: push-up 4.5 mm inside the Ø45 bearing ring
-    return (u, rho) => 4.5 * Math.pow(1 - sstep(0, 22.5, rho), 1.0) * (1 - Math.pow(Math.min(1, rho / 22.5), 2)) ;
+    const B = S.base || { push_up: 4.5, ring_d: 45 }, h0 = B.push_up, a = B.ring_d / 2;
+    const Rs = (a * a + h0 * h0) / (2 * h0), k = 1.2;
+    return (u, rho) => {
+      const cap = rho < Rs ? Math.sqrt(Rs * Rs - rho * rho) - (Rs - h0) : -h0;
+      const t = Math.min(1, Math.max(0, 0.5 + 0.5 * cap / k));        // smooth max(cap, 0): fillet at the ring
+      return cap * t + k * t * (1 - t);
+    };
   }
   const M = S.mould, N = M.feet, sg = 2 * Math.PI / N;
   const nat = S.family === 'natural';
@@ -403,13 +415,31 @@ async function buildBottle(id, { forRender = false, seg = 128 } = {}) {
   if (!glass) applyLift(shellG, liftFn(S), prof[0][1], liftFn(S).Y, Rrim);
   let shellAll;
   if (glass && S.emblem && S.emblem.height_tex) {
-    const parts = await glassShell(S, prof, ys, seg, forRender);
-    // base grid phi starts at 0; rotate so its seam sits with the body seam at the back
-    const bg = baseG.clone(); bg.deleteAttribute('normal');
-    let g = mergeGeometries([bg, ...parts]);
+    const gs = await glassShell(S, prof, ys, seg, forRender);
+    let g = mergeGeometries(gs.parts);
     g.deleteAttribute('uv');
     g = mergeVertices(g, 1e-6); g.computeVertexNormals();
     shellAll = g;
+    // bottom: own mesh with planar UVs so the moulded marks can be a normal map
+    if (S.base && S.base.normal_tex) {
+      const bp = baseG.attributes.position, buv = baseG.attributes.uv, hs2 = S.base.half_size;
+      for (let i = 0; i < bp.count; i++) buv.setXY(i, 0.5 + bp.getX(i) / MM / (2 * hs2), 0.5 + bp.getZ(i) / MM / (2 * hs2));
+      buv.needsUpdate = true;
+      const nt = await tex(S.base.normal_tex, false);
+      const bm = M.shell.clone(); bm.name = 'glass_base';
+      bm.opacity = 0.24; bm.color.set(0xdcece6);   // thick heavy base reads denser and slightly green (flint)
+      bm.normalMap = nt; bm.clearcoatNormalMap = nt; bm.normalScale.set(1, 1); bm.clearcoatNormalScale.set(1, 1);
+      const base = new THREE.Mesh(baseG, bm); base.name = 'bottle_base'; base.renderOrder = 3;
+      root.add(base);
+    }
+    if (S.emblem.tint_tex) {
+      const tt = await tex(S.emblem.tint_tex);
+      tt.wrapS = tt.wrapT = THREE.ClampToEdgeWrapping;
+      const tm = new THREE.MeshStandardMaterial({ name: 'emblem_tint_k10', map: tt, transparent: true, roughness: 0.6,
+        metalness: 0, depthWrite: false, side: THREE.DoubleSide });
+      const tmesh = new THREE.Mesh(gs.tint, tm); tmesh.name = 'emblem_tint'; tmesh.renderOrder = 4;
+      root.add(tmesh);
+    }
   } else shellAll = mergeGeometries([baseG, shellG]);
   const shell = new THREE.Mesh(shellAll, M.shell); shell.name = 'bottle'; shell.renderOrder = 3;
   root.add(shell);
@@ -419,10 +449,16 @@ async function buildBottle(id, { forRender = false, seg = 128 } = {}) {
   const fillY = S.fill_y;
   const wys = [], wrs = [];
   let wG;
-  if (glass) { // thick glass base: water floor is flat above the push-up
+  if (glass) { // thick glass base: the inside floor rises with the push-up (about 4.5 mm glass at the centre)
     for (const [r, y] of prof) if (y >= baseT && y <= fillY) { wys.push(y); wrs.push(r); }
-    wG = revolve({ ys: [baseT, ...wys, fillY], seg,
-      rfn: (y, phi, i) => (i === 0 ? 0 : i === wys.length + 1 ? 0 : Math.max(0.5, surf(y, phi, wrs[i - 1]) - wall)) });
+    const side = revolve({ ys: [...wys, fillY], seg,
+      rfn: (y, phi, i) => (i === wys.length ? 0 : Math.max(0.5, surf(y, phi, wrs[i]) - wall)) });
+    const dome = (S.base ? S.base.push_up : 4.5) * 0.8;   // inside floor rises ~3.6 mm over the push-up
+    const floor = polarGrid(NU, seg, (u, phi) => {
+      const Rw = Math.max(0.5, surf(wys[0], phi, wrs[0]) - wall);
+      return [u * Rw, wys[0] + dome * (1 - u * u) * (1 - u * u)];
+    });
+    wG = mergeGeometries([floor, side]);
   } else {     // PET: water floor follows the petaloid base, offset by the wall
     const wy0 = 0.6;
     for (const [r, y] of prof) if (y >= wy0 && y <= fillY) { wys.push(y); wrs.push(r); }
@@ -521,6 +557,23 @@ async function buildBottle(id, { forRender = false, seg = 128 } = {}) {
     const e = new THREE.Mesh(eg, em); e.name = 'emblem'; e.renderOrder = 2;
     root.add(e);
   }
+  // ACL print (glass, back side): white ceramic ink, slightly raised
+  if (S.print) {
+    const P = S.print, t = await tex(P.tex);
+    const y0 = P.center_y - P.height / 2, rr = rAt(prof, P.center_y);
+    const ang = P.width / rr, pc = Math.PI + P.x_offset / rr;
+    const lys = []; for (let k = 0; k <= 60; k++) lys.push(y0 + P.height * k / 60);
+    const pg = revolve({ ys: lys, seg: 64, phi0: pc - ang / 2, phiLen: ang,
+      rfn: (y) => rAt(prof, y) + P.raise_mm, uvfn: (y, phi, i, j) => [j / 64, i / 60] });
+    const pm = pmat({ name: 'acl_print', map: t, transparent: true, roughness: 0.45, clearcoat: 0.3, clearcoatRoughness: 0.2,
+      depthWrite: false, side: THREE.DoubleSide });
+    const pr = new THREE.Mesh(pg, pm); pr.name = 'print'; pr.renderOrder = 4;
+    root.add(pr);
+    if (forRender) { // opaque back copy so the print is visible refracted through the water
+      const back = new THREE.Mesh(pg, pmat({ map: t, side: THREE.BackSide, alphaTest: 0.5, roughness: 0.6 }));
+      back.name = 'print_back_render_only'; root.add(back);
+    }
+  }
   // frosted panels (natural)
   if (fam === 'natural') {
     const P = S.mould.panel, y0 = P.y[0] - 0.5, y1 = P.y[1] + 0.5, ph = P.half_angle[1] + 0.06;
@@ -617,7 +670,7 @@ async function stage(ids, opts = {}) {
   });
   if (opts.hide) scene.traverse(o => { if (opts.hide.includes(o.name)) o.visible = false; });
   if (opts.clay) { const cm = new THREE.MeshStandardMaterial({ color: 0xc9ccd2, roughness: 0.55, metalness: 0, side: THREE.DoubleSide });
-    scene.traverse(o => { if (!o.isMesh) return; if (o.name === 'bottle') o.material = cm; else if (o.name !== 'cap') o.visible = false; }); }
+    scene.traverse(o => { if (!o.isMesh) return; if (o.name === 'bottle') o.material = cm; else if (o.name === 'bottle_base') { const c2 = cm.clone(); c2.normalMap = o.material.normalMap; o.material = c2; } else if (o.name !== 'cap') o.visible = false; }); }
   const H = Math.max(...objs.map(o => o.userData.height_mm));
   return { scene, objs, W: total, H };
 }

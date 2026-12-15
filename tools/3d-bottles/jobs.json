@@ -254,6 +254,18 @@
 {
 "type": "render",
 "ids": [
+"glass-350"
+],
+"w": 1200,
+"h": 1800,
+"out": "out/raw/glass-350_back",
+"opts": {
+"yaw": 3.1416
+}
+},
+{
+"type": "render",
+"ids": [
 "alkaline-230",
 "alkaline-330",
 "alkaline-500",

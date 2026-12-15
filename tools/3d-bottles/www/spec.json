@@ -29572,7 +29572,24 @@
    "aspect": 0.5282,
    "center_y": 107.8,
    "dmax": 0.6,
-   "note": "leaf 25 mm tall, box 95.3-120.3 mm (drawing); depth map: dark-green areas 0.5 mm, light-green 0.2 mm, wordmark flush"
+   "note": "leaf 25 mm tall, box 95.3-120.3 mm (drawing); depth map: dark-green areas 0.5 mm, light-green 0.2 mm, wordmark flush",
+   "tint_tex": "emblem_glass_tint.png"
+  },
+  "print": {
+   "tex": "print_glass.png",
+   "width": 57.35,
+   "height": 58.12,
+   "center_y": 62.88,
+   "x_offset": 0.09,
+   "raise_mm": 0.08,
+   "note": "ACL print on the back, artwork sheet (2026); content 34.9-91.0 mm, 55.4 mm wide"
+  },
+  "base": {
+   "push_up": 4.5,
+   "ring_d": 45.0,
+   "normal_tex": "base_glass_normal.png",
+   "half_size": 32.0,
+   "note": "drawing bottom view: push-up 4.5 mm inside the o45 bearing ring, crescent stippling, 15053 / A / mfr mark / year box"
   }
  }
 }

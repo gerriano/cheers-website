@@ -14,6 +14,11 @@ See `design/3d/README.md` for the outputs and the steps to rebuild them.
   and the depth from the tones of the cheers logogram: dark green is deep, light green is shallow, and the wordmark stays flush.
   Run it as `python3 -I emb_height.py <line-logo.png> <logogram.png> www/emblem_glass_height.png preview.png`.
   The two logo files come from the brand logo folder and are not in this repo.
+- `glass_tex.py`: builds the three glass textures from the glass artwork sheet (240 mm tall unwrap, 4 views of 65 mm; not in this repo):
+  - `www/print_glass.png`: the white ACL back print, cut from the back view and turned into white ink with alpha. It prints the size and position to use in `build_spec.py`.
+  - `www/emblem_glass_tint.png`: the K10 overlay for the debossed logo, opacity 5–10 % by depth (from `www/emblem_glass_height.png`).
+  - `www/base_glass_normal.png`: the normal map of the bottom marks (stipple ring, mould code, maker's mark).
+  Run it as `python3 -I glass_tex.py <artwork.jpg> www/emblem_glass_height.png www`.
 - `run.cjs`: runs `jobs.json` in headless Chromium.
 - `matte.py`: recovers alpha from the black and white renders.
 - `legacy/`: the v1 scripts that traced the agency renders. They are kept for reference only.

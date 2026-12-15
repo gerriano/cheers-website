@@ -34,8 +34,10 @@ How it was built:
   - Natural (220 / 330 / 600 / 1500): 5 narrow spokes from a centre boss to the rim, central push-up, contact ring.
   - Alkaline (230 / 330 / 500 / 1200): 5 long spokes from a hub ring to the rim, with 5 short teardrops between them (10 grooves), plus two concentric rings.
   - Where each groove reaches the rim, the bottom edge rises into a small arch, as seen along the base in the side views.
-  - Glass: Ø45 bearing ring with a 4.5 mm push-up.
-  - The water surface follows the bottom shape (PET). In the glass bottle it sits flat on the thick glass base.
+  - Glass: Ø45 bearing ring and a domed 4.5 mm push-up with a rounded fillet (separate mesh `bottle_base`).
+    The marks on the real bottle's bottom are in its normal map: the ring of 72 crescent stipple marks at Ø51 (indented),
+    and the raised mould code "15053", the "A", the maker's mark and the year box. Read from below, they are the right way round.
+  - The water surface follows the bottom shape: the PET floors follow their spokes, and the glass floor follows the dome.
 - **Caps are one size per family**, as on the real line: every alkaline bottle uses the alkaline-500 finish and cap (10.1 mm tall above the ring),
   and every natural bottle uses the natural-600 finish and cap (9.8 mm). Cap Ø30.8 mm is an assumption (caps are not on the drawings).
   The 330 ml drawings (2018) show a taller old finish; they now carry the master finish, so their neck between shoulder and ring is a little longer.
@@ -66,7 +68,17 @@ The logo is real geometry in the glass, not a print. A dense patch of the glass 
 - The leaf shape is the glass line-logo, which the drawing hatches as *DEBOSSED 0.5*.
 - The depth follows the tones of the cheers logogram: dark-green areas are debossed 0.5 mm, light-green areas only about 0.2 mm, with a smooth slope between them.
 - The *cheers* wordmark is not debossed. It stays at the bottle surface, so it stands out most against the debossed leaf around it.
-- On clear glass a relief like this is subtle by nature: it shows through reflections and refraction, most clearly on a dark background or at an angle.
+- On clear glass a relief like this is subtle by nature. To keep it readable under bright light, the debossed areas carry a
+  **grey K10 overlay** (mesh `emblem_tint`, RGB 230) whose opacity follows the depth: 10 % in the 0.5 mm areas, 5 % in the 0.2 mm areas,
+  fading to 0 at the flush wordmark (`www/emblem_glass_tint.png`). It shows most on a dark background; on white it is a light definition, not a strong contrast.
+
+### Glass back print
+
+The back carries the white ACL print from the 2026 artwork sheet (logo, *Air Mineral*, producer text, barcode, QR, SNI, Halal, 350 ml, storage text):
+- Placed on the back (opposite the logo) at 34.9–91.0 mm from the base, 55.4 mm wide, as on the artwork. It sits 0.08 mm above the glass, so it reads as a slightly raised print.
+- Mesh `print`, texture `www/print_glass.png` (made by `tools/3d-bottles/glass_tex.py` from the artwork JPG).
+  The artwork is a 6.5 px/mm JPG, so the small text is upscaled and soft close up. **A vector or high-resolution file would make it sharp.**
+- The QR code and the BPOM number are the placeholders that are on the artwork, not the real codes.
 
 
 ## Files
@@ -74,7 +86,7 @@ The logo is real geometry in the glass, not a print. A dense patch of the glass 
 | Path | What | Use |
 |---|---|---|
 | `public/3d/models/*.glb` | glTF 2.0 with Draco geometry and WebP textures, 0.3–1.1 MB each (no mesh simplification, see Rebuilding) | Real-time 3D on the site (three.js / `<model-viewer>`) |
-| `public/3d/renders/*.webp` | Transparent renders (front, ~18° angle, lineups, and a bottom detail view) | Images on the site |
+| `public/3d/renders/*.webp` | Transparent renders (front, ~18° angle, the glass back, lineups, and a bottom detail view) | Images on the site |
 | `public/3d/viewer.html` | Preview page (`/3d/viewer.html`) | Checking the models in a browser |
 | `design/3d/renders/png/*.png` | Lossless transparent masters, 1200×1800 (lineups 2400/3200 wide) | Design work and print |
 | `design/3d/renders/studio/*.jpg` | The same renders on a light studio background with a soft shadow | Quick previews and slides |
@@ -82,6 +94,7 @@ The logo is real geometry in the glass, not a print. A dense patch of the glass 
 
 Each GLB contains these meshes:
 - `bottle`: thin PET or glass shell, alpha blend. On the glass bottle the debossed logo is part of this mesh.
+- Glass only: `bottle_base` (the domed bottom with the normal-mapped marks), `emblem_tint` (the K10 overlay) and `print` (the ACL back print).
 - `water`: transmission with IOR 1.33, filled to the fill level on the drawing.
 - `cap`.
 - `label` (PET only).
@@ -100,7 +113,7 @@ const { scene } = await loader.loadAsync('/3d/models/alkaline-500.glb');
 
 Clear water only looks right with an environment map that has contrast, and with something behind it to refract.
 On a flat background it looks milky. `public/3d/viewer.html` shows the setup that works: a dark studio environment with soft boxes,
-plus a "black flag" card that is drawn only into the transmission buffer. Copy that setup.
+plus a "black flag" card that is drawn only into the transmission buffer and kept behind the bottle as seen from the camera. Copy that setup.
 
 ## Known limitations
 
@@ -110,7 +123,8 @@ plus a "black flag" card that is drawn only into the transmission buffer. Copy t
 - **Mould detail is procedural.** Positions and sizes are measured from the drawings, but the facet shapes are not mould-exact. For exact geometry, use the supplier STEP/IGES files.
 - The finish threads are not modelled (the cap covers them).
 - The bottom detail follows the drawings' bottom views in layout and count, but the depths of the grooves are estimated (the drawings do not dimension them).
-  Small marks (recycling code, cavity number, the lens-shaped dimples at the rim of the natural 2026 base) are not modelled.
+  Small marks on the PET bottles (recycling code, cavity number, the lens-shaped dimples at the rim of the natural 2026 base) are not modelled.
+  On the glass bottle, the bottom marks are modelled, but the heel dots, the "12" cavity pair and the small ACL registration dimple are not.
 - The technical drawings themselves are **not** committed (this repository is public, and the glass drawing is marked confidential by Muliaglass).
   Only the traced profile numbers (`tools/3d-bottles/trace/td_trace.json`) are in the repo.
 

@@ -304,7 +304,12 @@ spec['glass-350'] = dict(family='glass', ml=350, source='drawing S-104-F (Muliag
                          cap=dict(y0=226.2, y1=241.0, r=14.6, color=OLD['glass-350']['cap']['color']),
                          fill_y=195.0, label=None,
                          emblem=dict(height_tex='emblem_glass_height.png', width=51.2, aspect=round(900/1704, 4), center_y=107.8, dmax=0.6,
-                                     note='leaf 25 mm tall, box 95.3-120.3 mm (drawing); depth map: dark-green areas 0.5 mm, light-green 0.2 mm, wordmark flush'))
+                                     note='leaf 25 mm tall, box 95.3-120.3 mm (drawing); depth map: dark-green areas 0.5 mm, light-green 0.2 mm, wordmark flush',
+                                     tint_tex='emblem_glass_tint.png'),
+                         print=dict(tex='print_glass.png', width=57.35, height=58.12, center_y=62.88, x_offset=0.09, raise_mm=0.08,
+                                    note='ACL print on the back, artwork sheet (2026); content 34.9-91.0 mm, 55.4 mm wide'),
+                         base=dict(push_up=4.5, ring_d=45.0, normal_tex='base_glass_normal.png', half_size=32.0,
+                                   note='drawing bottom view: push-up 4.5 mm inside the o45 bearing ring, crescent stippling, 15053 / A / mfr mark / year box'))
 print('glass brim~', round(volume(gp, 225.5, 3.0, 7.0)), 'ml (inner, wall 3 mm assumed)')
 
 json.dump(spec, open(f'{ROOT}/www/spec.json', 'w'), indent=1)
