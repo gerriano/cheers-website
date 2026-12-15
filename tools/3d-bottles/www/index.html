@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const MM = 0.001;
 const SPEC = await (await fetch('spec.json')).json();
@@ -188,6 +189,96 @@ function makeSurface(S, prof) {
     return r - d;
   };
 }
+// polar grid from the centre (u=0) to the rim (u=1); fn(u, phi) -> [rho_mm, y_mm]. Same winding as revolve().
+function polarGrid(nu, seg, fn) {
+  const pos = [], uv = [], idx = [], cols = seg + 1;
+  for (let i = 0; i <= nu; i++) {
+    const u = Math.pow(i / nu, 0.8);
+    for (let j = 0; j <= seg; j++) {
+      const phi = Math.PI * 2 * j / seg;
+      const [rho, y] = fn(u, phi);
+      pos.push(rho * MM * Math.sin(phi), y * MM, rho * MM * Math.cos(phi));
+      uv.push(j / seg, i / nu);
+    }
+  }
+  for (let i = 0; i < nu; i++) for (let j = 0; j < seg; j++) {
+    const a = i * cols + j, b = a + cols;
+    idx.push(a, a + 1, b, b, a + 1, b + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+// base height above the standing plane, from the bottom views of the drawings.
+// u = rho / rim radius (0 centre .. 1 rim, where the side wall starts at y = 0)
+function baseHeightFn(S, R0) {
+  if (S.family === 'glass') {          // drawing: push-up 4.5 mm inside the Ø45 bearing ring
+    return (u, rho) => 4.5 * Math.pow(1 - sstep(0, 22.5, rho), 1.0) * (1 - Math.pow(Math.min(1, rho / 22.5), 2)) ;
+  }
+  const M = S.mould, N = M.feet, sg = 2 * Math.PI / N;
+  const nat = S.family === 'natural';
+  const ph0 = nat ? sg / 2 : 0;       // grooves line up with the side valleys / scallops
+  const L = liftFn(S);
+  return (u, rho, phi, Re) => {
+    // central push-up dome + hub (hex boss on natural, ring on alkaline) + injection gate
+    const push = 0.11 * Re * Math.pow(Math.max(0, 1 - u / 0.34), 2);
+    let hub = 0;
+    if (nat) hub = 0.9 * (1 - sstep(4.5, 6.0, rho));
+    else hub = 0.7 * Math.exp(-Math.pow((rho - 6.0) / 0.7, 2));
+    const gate = -0.5 * (1 - sstep(0.8, 2.6, rho));
+    // radial grooves (raised channels seen from below), from the bottom views:
+    //   natural: 5 narrow straight spokes hub -> rim
+    //   alkaline: 5 long spokes hub -> rim + 5 short teardrops on the outer ring (10 grooves)
+    const k = Math.round((phi - ph0) / sg);
+    const a = wrapA(phi - ph0 - k * sg);
+    const long = nat || (((k % 2) + 2) % 2 === 0);
+    const lr = L.amp, wr = L.w(Re);                       // height / width where the groove meets the rim
+    let g;
+    if (long) {
+      const w = wr * (0.72 + 0.28 * u);
+      const h = lr + (nat ? 0.55 : 0.6) * sstep(0.2, 0.55, u) * (1 - sstep(0.75, 1.0, u)) * lr;
+      g = h * sstep(0.12, 0.22, u) * Math.exp(-Math.pow(a * rho / w, 2));
+    } else {
+      const w = wr * (0.15 + 0.85 * sstep(0.50, 0.92, u));
+      const h = lr * 1.5 * sstep(0.50, 0.68, u) * (1 - sstep(0.80, 1.0, u)) + lr * sstep(0.85, 1.0, u);
+      g = h * Math.exp(-Math.pow(a * rho / w, 2));
+    }
+    // feet / outer floor: slightly domed inside the contact ring
+    const foot = 0.035 * Re * (1 - sstep(0.30, 0.62, u));
+    let y = Math.max(push + hub, g, foot) + gate;
+    // concentric rings drawn in the bottom views (shallow)
+    const un = rho / R0;   // rings are round: measured from the nominal rim radius, not the valley-dented one
+    y += 0.3 * Math.exp(-Math.pow((un - (nat ? 0.60 : 0.50)) / 0.012, 2)) * (1 - sstep(0.9, 1.0, u));
+    if (!nat) y += 0.4 * Math.exp(-Math.pow((un - 0.80) / 0.015, 2)) * (1 - sstep(0.9, 1.0, u));
+    return y;
+  };
+}
+// lift of the bottom edge where each groove reaches the rim (the arches along the base in the side views)
+function liftFn(S) {
+  const M = S.mould, N = M.feet, sg = 2 * Math.PI / N, nat = S.family === 'natural';
+  const ph0 = nat ? sg / 2 : 0;
+  const amp = nat ? 0.42 * M.feet_h : 2.2;
+  const w = Re => nat ? 1.7 + 0.03 * Re : 1.6;
+  const Y = nat ? M.feet_h + 1.0 : 5.0;
+  return { amp, w, Y, at: (phi, Re) => {
+    const a = wrapA(phi - ph0 - Math.round((phi - ph0) / sg) * sg);
+    return amp * Math.exp(-Math.pow(a * Re / w(Re), 2));
+  } };
+}
+// raise vertices below Y (mm) by lift(phi)*(1-(y-y0)/(Y-y0)) so the side wall meets the lifted base rim
+function applyLift(g, lift, y0, Y, Rfn) {
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i) / MM;
+    if (y >= Y) continue;
+    const x = p.getX(i), z = p.getZ(i), phi = Math.atan2(x, z);
+    const t = Math.max(0, Math.min(1, 1 - (y - y0) / (Y - y0)));
+    p.setY(i, (y + lift.at(phi, Rfn(phi)) * t) * MM);
+  }
+  p.needsUpdate = true; g.computeVertexNormals();
+}
 // frosted (matte) overlay texture for the natural panels: RGBA canvas, stipple inside the frame
 function frostTexture(S, prof, phiHalf, y0, y1) {
   const W = 512, H = 512, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -246,18 +337,42 @@ async function buildBottle(id, { forRender = false, seg = 128 } = {}) {
   const surf = makeSurface(S, prof);
   seg = fam === 'glass' ? seg : (forRender ? 240 : 160);
 
-  // outer shell (closed bottom)
-  const shellG = revolve({ ys: [0, ...ys], rfn: (y, phi, i) => (i === 0 ? 0 : surf(y, phi, prof[i - 1][0])), seg });
-  const shell = new THREE.Mesh(shellG, M.shell); shell.name = 'bottle'; shell.renderOrder = 3;
+  // outer shell (side) + modelled base (petaloid feet / push-up), welded at y = 0
+  const shellG = revolve({ ys, rfn: (y, phi, i) => surf(y, phi, prof[i][0]), seg });
+  const bH = baseHeightFn(S, prof[0][0]);
+  const NU = forRender ? 72 : 48;
+  const baseG = polarGrid(NU, seg, (u, phi) => {
+    const Re = surf(prof[0][1], phi, prof[0][0]);
+    return [u * Re, prof[0][1] + bH(u, u * Re, phi, Re)];
+  });
+  const Rrim = phi => surf(prof[0][1], phi, prof[0][0]);
+  if (!glass) applyLift(shellG, liftFn(S), prof[0][1], liftFn(S).Y, Rrim);
+  const shellAll = mergeGeometries([baseG, shellG]);
+  const shell = new THREE.Mesh(shellAll, M.shell); shell.name = 'bottle'; shell.renderOrder = 3;
   root.add(shell);
 
   // water inside
   const wall = glass ? 3.0 : 0.45, baseT = glass ? 7 : 1.5;
   const fillY = S.fill_y;
   const wys = [], wrs = [];
-  for (const [r, y] of prof) if (y >= baseT && y <= fillY) { wys.push(y); wrs.push(r); }
-  const wG = revolve({ ys: [baseT, ...wys, fillY], seg,
-    rfn: (y, phi, i) => (i === 0 ? 0 : i === wys.length + 1 ? 0 : Math.max(0.5, surf(y, phi, wrs[i - 1]) - wall)) });
+  let wG;
+  if (glass) { // thick glass base: water floor is flat above the push-up
+    for (const [r, y] of prof) if (y >= baseT && y <= fillY) { wys.push(y); wrs.push(r); }
+    wG = revolve({ ys: [baseT, ...wys, fillY], seg,
+      rfn: (y, phi, i) => (i === 0 ? 0 : i === wys.length + 1 ? 0 : Math.max(0.5, surf(y, phi, wrs[i - 1]) - wall)) });
+  } else {     // PET: water floor follows the petaloid base, offset by the wall
+    const wy0 = 0.6;
+    for (const [r, y] of prof) if (y >= wy0 && y <= fillY) { wys.push(y); wrs.push(r); }
+    const side = revolve({ ys: [...wys, fillY], seg,
+      rfn: (y, phi, i) => (i === wys.length ? 0 : Math.max(0.5, surf(y, phi, wrs[i]) - wall)) });
+    const floor = polarGrid(NU, seg, (u, phi) => {
+      const Re = surf(prof[0][1], phi, prof[0][0]);
+      const Rw = Math.max(0.5, surf(wys[0], phi, wrs[0]) - wall);
+      return [u * Rw, wys[0] + bH(u, u * Re, phi, Re)];
+    });
+    applyLift(side, liftFn(S), wys[0], liftFn(S).Y + 0.6, Rrim);
+    wG = mergeGeometries([floor, side]);
+  }
   const water = new THREE.Mesh(wG, M.water); water.name = 'water';
   root.add(water);
 
@@ -434,6 +549,8 @@ async function stage(ids, opts = {}) {
     if (opts.flags !== false) scene.add(flagCard(o, scene, opts));
   });
   if (opts.hide) scene.traverse(o => { if (opts.hide.includes(o.name)) o.visible = false; });
+  if (opts.clay) { const cm = new THREE.MeshStandardMaterial({ color: 0xc9ccd2, roughness: 0.55, metalness: 0, side: THREE.DoubleSide });
+    scene.traverse(o => { if (!o.isMesh) return; if (o.name === 'bottle') o.material = cm; else if (o.name !== 'cap') o.visible = false; }); }
   const H = Math.max(...objs.map(o => o.userData.height_mm));
   return { scene, objs, W: total, H };
 }

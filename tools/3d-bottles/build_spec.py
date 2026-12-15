@@ -179,7 +179,13 @@ def derive(src, D_target, ml_brim, finish_h, nominal):
 
 
 # label circumference: L = 2*pi*r + 6  ->  alk330 r=28.49 (D 57.0), nat330 r=29.44 (D 58.9)
-alk330 = derive(alk500, 2 * (185.0 - 6) / (2 * math.pi), 337.0, 12.9, 330)
+# alk330: drawing "Botol new cheers 330 ml" Duta Perkasa 2018 (shaded silhouette view)
+y, r = tr('alk330'); r = clean(y, r, 9, 0.5)
+g, rr = on_grid(y, r, 180.0)
+rr, g = finish_neck(g, rr, 158.5, 161.0, 14.0)
+rr = base_round(g, smooth(rr, 0.4), 3.0)
+alk330 = dict(profile=rr, g=g, ringB=161.0, H=180.0, neck_r=14.0, ring_r=16.5,
+              band=(93.9, 128.8), panels=(13.2, 73.0), rib_top=93.0, flute=(131.0, 157.0), waist=74.0)
 # nat330: drawing "Bottle Cheers 330ml (2)" Duta Perkasa 2018 (shaded silhouette view)
 y, r = tr('nat330'); r = clean(y, r, 9, 0.5)
 g, rr = on_grid(y, r, 181.0)
@@ -236,7 +242,7 @@ def pet(sid, fam, ml, d, source, mould):
 def alk_mould(d):
     return dict(panels=6, panel_y=[round(d['panels'][0], 2), round(d['panels'][1], 2)],
                 panel_w=[0.38, 0.13], rib_top=round(d['rib_top'], 2), flute=[round(v, 2) for v in d['flute']],
-                band=[round(v, 2) for v in d['band']], feet=8, feet_h=4.5)
+                band=[round(v, 2) for v in d['band']], feet=10, feet_h=4.5)
 
 
 def nat_mould(d, extra=None):
@@ -249,7 +255,7 @@ def nat_mould(d, extra=None):
 
 
 spec['alkaline-230'] = pet('alkaline-230', 'alkaline', 230, alk230, 'drawing FJSH-260721-220ml-A2', alk_mould(alk230))
-spec['alkaline-330'] = pet('alkaline-330', 'alkaline', 330, alk330, 'approximation (scaled from alkaline-500 drawing)', alk_mould(alk330))
+spec['alkaline-330'] = pet('alkaline-330', 'alkaline', 330, alk330, 'drawing Botol new cheers 330 ml, Duta Perkasa 2018', alk_mould(alk330))
 spec['alkaline-500'] = pet('alkaline-500', 'alkaline', 500, alk500, 'drawing BT.500mL (2021)', alk_mould(alk500))
 spec['alkaline-1200'] = pet('alkaline-1200', 'alkaline', 1200, alk1200, 'drawing BT.1200mL (2021)', alk_mould(alk1200))
 spec['natural-220'] = pet('natural-220', 'natural', 220, nat220, 'drawing natural 220 (2026)', nat_mould(nat220))

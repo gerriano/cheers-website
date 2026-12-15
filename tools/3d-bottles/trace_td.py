@@ -26,6 +26,7 @@ VIEWS = {
   'alk500':  dict(src='alk500_400-1.png', thumb=1400, box=(486, 86, 642, 606), orient='U', H=217.0, thr=150, scale=7.874),
   'alk500l': dict(src='alk500_400-1.png', thumb=1400, box=(100, 86, 262, 606), orient='U', H=217.0, thr=150, scale=7.874),
   'nat330':  dict(src='nat330-1.png', thumb=1000, box=(205, 112, 448, 803), orient='U', H=181.0, thr=235, med=21, open=7),
+  'alk330':  dict(src='alk330-1.png', thumb=1000, box=(200, 92, 438, 805), orient='U', H=180.0, thr=235, med=21, open=7),
   'glass':   dict(src='glass350-1.png', thumb=1000, box=(243, 60, 484, 892), orient='U', H=240.0, thr=150),
 }
 
