@@ -72,66 +72,143 @@ function disc(r, y, seg, up = true) {
 }
 
 
-// ---------- mould detail (procedural, approximated from reference renders) ----------
+// ---------- mould detail v2 (from technical drawings; see spec.mould) ----------
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const lerp = (a, b, t) => a + (b - a) * t;
+const wrapA = (a) => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; };
+// distance from point to segment
+function dSeg(px, py, ax, ay, bx, by) {
+  const vx = bx - ax, vy = by - ay, wx = px - ax, wy = py - ay;
+  const t = Math.max(0, Math.min(1, (wx * vx + wy * vy) / (vx * vx + vy * vy)));
+  return Math.hypot(wx - vx * t, wy - vy * t);
+}
+// chevron (apex up): apex (0, ya), arm ends (+-w, ya - h); returns distance in mm
+function dChevron(s, y, ya, w, h) { return dSeg(Math.abs(s), y, 0, ya, w, ya - h); }
+// iq's uneven capsule: bottom circle r1 at origin, top circle r2 at (0,h)
+function sdUnevenCapsule(px, py, r1, r2, h) {
+  px = Math.abs(px);
+  const b = (r1 - r2) / h, a = Math.sqrt(Math.max(0, 1 - b * b));
+  const k = -b * px + a * py;
+  if (k < 0) return Math.hypot(px, py) - r1;
+  if (k > a * h) return Math.hypot(px, py - h) - r2;
+  return a * px + b * py - r1;
+}
+// rounded trapezoid panel of the natural bottles, in arc-mm space. returns signed distance (mm)
+function natPanelSD(P, y, a, r) {
+  const [p0, p1] = P.y, [haT, haB] = P.half_angle;
+  const t = Math.min(1, Math.max(0, (y - p0) / (p1 - p0)));
+  const w = lerp(haB, haT, t) * r;          // half width (arc mm) at this height
+  const rc = 4.0;
+  const qx = Math.abs(a) * r - w + rc;
+  const qy = Math.max(p0 - y, y - p1) + rc;
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rc;
+}
 function makeSurface(S, prof) {
   if (S.family === 'glass') return (y, phi, r) => r;
-  const Rmax = Math.max(...prof.map(p => p[0]));
-  const capR = S.cap.r;
-  const L = S.label, ly0 = L.center_y - L.height / 2, ly1 = L.center_y + L.height / 2;
-  // shoulder top = where radius has fallen to ~ neck
-  let yNeck = prof[prof.length - 1][1];
-  for (let i = prof.length - 1; i >= 0; i--) if (prof[i][0] > capR * 1.18) { yNeck = prof[i][1]; break; }
-  const yBase = 9;
+  const M = S.mould;
   if (S.family === 'alkaline') {
-    const N = 5, off = Math.PI / N; // two panels symmetric about front
-    const pb = yBase + 7, pt = ly0 - 7; // panel extent
+    const N = M.panels, seg = 2 * Math.PI / N, off = seg / 2;       // gap (not a panel) faces the front
+    const [pb, pt] = M.panel_y, [wB, wT] = M.panel_w;
+    const rB = rAt(prof, pb + 6), rT = rAt(prof, pt - 3);
+    const r1 = wB * seg * rB, r2 = wT * seg * rT;                     // end radii (mm)
+    const h = (pt - r2) - (pb + r1);
+    const [f0, f1] = M.flute, [b0, b1] = M.band;
     return (y, phi, r) => {
       let d = 0;
-      // fine vertical flutes on shoulder
-      if (y > ly1 + 3 && y < yNeck - 2) {
-        const f = sstep(ly1 + 3, ly1 + 8, y) * (1 - sstep(yNeck - 8, yNeck - 2, y));
+      // vertical flutes on the shoulder dome
+      if (y > f0 && y < f1) {
+        const f = sstep(f0, f0 + 4, y) * (1 - sstep(f1 - 5, f1, y));
         d += 0.32 * f * Math.pow(0.5 + 0.5 * Math.cos(phi * 72), 2);
       }
-      // grip panels (stadium) + horizontal ribs outside them
-      const seg = (2 * Math.PI) / N;
-      let a = ((phi - off) % seg + seg) % seg - seg / 2; // angle from panel centre
-      const sx = Math.abs(a) * r;                      // arc mm from centre
-      const w = 0.30 * seg * r;                         // panel half width
-      const yc = Math.min(Math.max(y, pb + w), pt - w);
-      const sd = Math.hypot(sx, y - yc) - w;            // signed distance to stadium
-      if (y > yBase && y < ly0 - 2) {
+      // teardrop grip panels (wide end at the bottom) + horizontal ribs around them
+      if (y < b0) {
+        const a = wrapA(phi - off - Math.round((phi - off) / seg) * seg);
+        const sd = sdUnevenCapsule(a * r, y - (pb + r1), r1, r2, h);
         const inside = 1 - sstep(-2.2, 0, sd);
         d += 1.6 * inside;
-        d -= 0.45 * Math.exp(-Math.pow((sd - 0.9) / 0.8, 2));  // raised rim
+        d -= 0.45 * Math.exp(-Math.pow((sd - 0.9) / 0.8, 2));          // raised rim
+        d -= 0.25 * Math.exp(-Math.pow((sd + 3.2) / 0.5, 2)) * inside; // inner step line
         const rib = Math.pow(0.5 + 0.5 * Math.cos(2 * Math.PI * y / 2.0), 6);
-        const zone = sstep(yBase, yBase + 3, y) * (1 - sstep(ly0 - 5, ly0 - 2, y));
+        const zone = sstep(2.5, 5, y) * (1 - sstep(M.rib_top - 3, M.rib_top, y));
         d += 0.38 * rib * zone * sstep(0.5, 2.0, sd);
+      }
+      // small scallops around the base
+      if (y < M.feet_h) {
+        const t = 1 - y / M.feet_h, sg = 2 * Math.PI / M.feet;
+        const a = wrapA(phi - Math.round(phi / sg) * sg);
+        d += 1.4 * Math.pow(t, 1.4) * Math.exp(-Math.pow(a * r / (2.2 + 2.5 * t), 2));
       }
       return r - d;
     };
   }
-  // natural: stacked chevron facets ("mountain" steps) on body and shoulder
-  const N = 5;
+  // natural (2026 drawings): shoulder chevrons, recessed frosted panels front/back with chevrons,
+  // bare chevrons on the sides, horizontal grooves (in the profile), 5-foot petaloid base
+  const [s0, s1] = M.shoulder, [g0, g1] = M.grip, P = M.panel;
+  const sh = s1 - s0, ph = P.y[1] - P.y[0];
+  const shA = (M.sh_frac || [0.37, 0.63, 0.86]).map(f => s0 + f * sh), shH = M.sh_drop || 0.13 * sh;
+  const grA = [0.30, 0.58, 0.86].map(f => P.y[0] + f * ph), grH = 0.20 * ph;
+  const shQ = 2 * Math.PI / (M.sh_groups || 4), shW = M.sh_w || 0.46, grW = M.gr_w || 0.42, Z = M.zigzag;
+  const fh = M.feet_h;
   return (y, phi, r) => {
     let d = 0;
-    const seg = (2 * Math.PI) / N;
-    const a = ((phi) % seg + seg * 1.5) % seg - seg / 2;  // peak at front (phi = 0)
-    const tri = 1 - Math.abs(a) / (seg / 2);              // 1 at centre, 0 at seam
-    const zoneB = y > yBase + 2 && y < ly0 - 4;
-    const zoneS = y > ly1 + 4 && y < yNeck - 3;
-    if (zoneB || zoneS) {
-      const y0 = zoneB ? yBase + 2 : ly1 + 4, y1 = zoneB ? ly0 - 4 : yNeck - 3;
-      const span = y1 - y0, n = Math.max(2, Math.round(span / (zoneB ? 15 : 11)));
-      const pitch = span / n, A = pitch * 0.55;
-      const t = ((y - y0 - A * tri) / pitch % 1 + 1) % 1;  // 0..1 within a chevron band
-      const step = 1.4 * (1 - t) * sstep(0, 0.08, t);       // stepped facet
-      const fade = sstep(y0, y0 + 2, y) * (1 - sstep(y1 - 2, y1, y));
-      d += step * fade;
-      d += 0.6 * fade * (1 - sstep(0.0, 0.05, 1 - Math.abs(a) / (seg / 2) )); // crease at seams
+    const q = Math.PI / 2;
+    const a4 = wrapA(phi - Math.round(phi / q) * q);   // angle from nearest group centre (0, 90, 180, 270)
+    const s = a4 * r;
+    // shoulder chevrons
+    if (y > s0 && y < s1) {
+      const ss = wrapA(phi - Math.round(phi / shQ) * shQ) * r;
+      let dm = 1e9;
+      for (const ya of shA) dm = Math.min(dm, dChevron(ss, y, ya, shW * r, shH));
+      d += 0.9 * Math.exp(-Math.pow(dm / 1.15, 2));
+    }
+    if (y > g0 - 2 && y < g1 + 2) {
+      // recessed frosted panel at front (phi 0) and back (phi 180)
+      const a2 = wrapA(phi - Math.round(phi / Math.PI) * Math.PI);
+      const sd = natPanelSD(P, y, a2, r);
+      const inside = 1 - sstep(-1.2, 0, sd);
+      d += P.depth * inside;
+      d -= 0.35 * Math.exp(-Math.pow((sd + 1.7) / 0.55, 2)) * inside;   // frame
+      // grip chevrons on all four sides
+      let dm = 1e9;
+      for (const ya of grA) dm = Math.min(dm, dChevron(s, y, ya, grW * r, grH));
+      d += 0.9 * Math.exp(-Math.pow(dm / 1.15, 2));
+    }
+    // zig-zag grooves across the label band (330 design): apex up at front/back
+    if (Z && y > Z.rows[0] - Z.amp - 2 && y < Z.rows[Z.rows.length - 1] + 2) {
+      const a2 = wrapA(phi - Math.round(phi / Math.PI) * Math.PI);
+      const off = Z.amp * (Math.abs(a2) / (Math.PI / 2));
+      for (const yr of Z.rows) d += 0.7 * Math.exp(-Math.pow((y - (yr - off)) / 0.8, 2));
+    }
+    // petaloid base: 5 valleys
+    if (y < fh) {
+      const t = 1 - y / fh, sg = 2 * Math.PI / M.feet;
+      const a = wrapA(phi - sg / 2 - Math.round((phi - sg / 2) / sg) * sg);
+      d += 0.2 * r * Math.pow(t, 1.5) * Math.exp(-Math.pow(a * r / (0.16 * r * t + 2.0), 2));
     }
     return r - d;
   };
+}
+// frosted (matte) overlay texture for the natural panels: RGBA canvas, stipple inside the frame
+function frostTexture(S, prof, phiHalf, y0, y1) {
+  const W = 512, H = 512, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), P = S.mould.panel;
+  let seed = 1234567; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let j = 0; j < H; j++) {
+    const y = y1 - (y1 - y0) * (j + 0.5) / H;          // canvas row 0 = top (uv v=1 is top after flipY)
+    const r = rAt(prof, y);
+    for (let i = 0; i < W; i++) {
+      const a = -phiHalf + 2 * phiHalf * (i + 0.5) / W;
+      const sd = natPanelSD(P, y, a, r);
+      const m = 1 - sstep(-2.6, -2.0, sd);             // inside the frame
+      const k = (j * W + i) * 4;
+      const dot = rnd() < 0.18 ? 0.55 : 0.0;
+      img.data[k] = img.data[k + 1] = img.data[k + 2] = 255;
+      img.data[k + 3] = Math.round(255 * m * (0.30 + dot));
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
 }
 
 // ---------- materials ----------
@@ -160,6 +237,10 @@ async function buildBottle(id, { forRender = false, seg = 128 } = {}) {
   const root = new THREE.Group(); root.name = id;
   const M = makeMaterials(fam);
   const prof = resample(S.profile, forRender ? 0.25 : 0.4);
+  const bodyTop = prof[prof.length - 1][1];
+  // finish stub hidden inside the cap (thread detail is not modelled: the cap covers it)
+  const nR = S.finish.neck_r;
+  prof.push([nR - 0.5, bodyTop + 0.3], [nR - 0.5, S.cap.y0 + 2.0]);
   const ys = prof.map(p => p[1]);
   const yTop = ys[ys.length - 1];
   const surf = makeSurface(S, prof);
@@ -172,7 +253,7 @@ async function buildBottle(id, { forRender = false, seg = 128 } = {}) {
 
   // water inside
   const wall = glass ? 3.0 : 0.45, baseT = glass ? 7 : 1.5;
-  const fillY = glass ? S.cap.y0 - 22 : S.cap.y0 - 8;
+  const fillY = S.fill_y;
   const wys = [], wrs = [];
   for (const [r, y] of prof) if (y >= baseT && y <= fillY) { wys.push(y); wrs.push(r); }
   const wG = revolve({ ys: [baseT, ...wys, fillY], seg,
@@ -215,8 +296,9 @@ async function buildBottle(id, { forRender = false, seg = 128 } = {}) {
   if (!glass) {
     const tb = revolve({ ys: [c.y0 - 2.2, c.y0 - 0.2], seg, rfn: () => capR - 0.2 });
     capG.add(new THREE.Mesh(tb, capMat));
-    const nr = revolve({ ys: [c.y0 - 4.6, c.y0 - 4.4, c.y0 - 3.4, c.y0 - 3.2], seg,
-      rfn: (y, p, i) => [capR - 2.5, capR + 1.4, capR + 1.4, capR - 2.5][i] });
+    const F = S.finish, rr = F.ring_r;
+    const nr = revolve({ ys: [F.ring_y0, F.ring_y0 + 0.25, F.ring_y1 - 0.25, F.ring_y1], seg,
+      rfn: (y, p, i) => [nR - 0.3, rr, rr, nR - 0.3][i] });
     const ring = new THREE.Mesh(nr, M.shell); ring.name = 'neck_ring'; root.add(ring);
   }
   root.add(capG);
@@ -225,12 +307,15 @@ async function buildBottle(id, { forRender = false, seg = 128 } = {}) {
   if (S.label) {
     const L = S.label, t = await tex(L.tex);
     const H = L.height, cy = L.center_y, y0 = cy - H / 2, y1 = cy + H / 2;
+    // labels sit as a straight cylinder over the grooves of the label band
+    const bs = []; for (let y = y0 + 2; y <= y1 - 2; y += 0.5) bs.push(rAt(prof, y));
+    bs.sort((a, b) => a - b); const rBand = bs[Math.floor(bs.length * 0.6)];
     const uLogo = fam === 'alkaline' ? 0.30 : 0.33;
     const frac = (L.length - 6) / L.length;
     const phi0 = -uLogo / frac * Math.PI * 2;
     const lys = []; for (let k = 0; k <= 40; k++) lys.push(y0 + H * k / 40);
     const lg = revolve({ ys: lys, seg, phi0,
-      rfn: (y) => rAt(prof, y) + 0.25,
+      rfn: (y) => Math.max(rAt(prof, y), rBand) + 0.25,
       uvfn: (y, phi, i, j) => [frac * j / seg, (y - y0) / H] });
     const lm = pmat({ name: 'label', map: t, transparent: true, side: THREE.DoubleSide, roughness: 0.5,
       clearcoat: 0.35, clearcoatRoughness: 0.12, envMapIntensity: 0.3, specularIntensity: 0.6, depthWrite: false });
@@ -254,7 +339,22 @@ async function buildBottle(id, { forRender = false, seg = 128 } = {}) {
     const e = new THREE.Mesh(eg, em); e.name = 'emblem'; e.renderOrder = 2;
     root.add(e);
   }
-  root.userData = { id, ml: S.ml, family: fam, height_mm: c.y1, diameter_mm: Math.max(...prof.map(p => p[0])) * 2 };
+  // frosted panels (natural)
+  if (fam === 'natural') {
+    const P = S.mould.panel, y0 = P.y[0] - 0.5, y1 = P.y[1] + 0.5, ph = P.half_angle[1] + 0.06;
+    const ftex = frostTexture(S, prof, ph, y0, y1);
+    const fm = pmat({ name: 'frosted_panel', map: ftex, transparent: true, roughness: 0.85, metalness: 0,
+      depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 0.6 });
+    const fys = []; for (let k = 0; k <= 60; k++) fys.push(y0 + (y1 - y0) * k / 60);
+    for (const pc of [0, Math.PI]) {
+      const fg = revolve({ ys: fys, seg: 96, phi0: pc - ph, phiLen: 2 * ph,
+        rfn: (y, phi) => surf(y, phi, rAt(prof, y)) + 0.06,
+        uvfn: (y, phi, i, j) => [j / 96, i / 60] });
+      const fmesh = new THREE.Mesh(fg, fm); fmesh.name = pc ? 'frosted_panel_back' : 'frosted_panel_front'; fmesh.renderOrder = 2;
+      root.add(fmesh);
+    }
+  }
+  root.userData = { id, ml: S.ml, family: fam, height_mm: c.y1, bottle_height_mm: S.height, source: S.source, diameter_mm: Math.max(...prof.map(p => p[0])) * 2 };
   return root;
 }
 
