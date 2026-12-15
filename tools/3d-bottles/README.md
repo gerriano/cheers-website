@@ -9,6 +9,8 @@ See `design/3d/README.md` for the outputs and the steps to rebuild them.
   - Checks each profile's volume against the brimful capacity on its drawing.
   - Places each label at its true print size (the extra length is the glue overlap at the back), unifies the finish and cap per family (alkaline-500 and natural-600 are the masters), and writes `www/spec.json`.
 - `www/index.html`: the three.js builder. It handles the lathe geometry, the procedural mould detail from `spec.mould`, the modelled bottom (`baseHeightFn`: spokes, teardrops, push-up, rim arches), the frosted panels, label UVs, GLB export and the render passes.
+  Renders use the clear-wall look (`clearLook`: no white veil from the wall, weak water reflections) and a far-wall layer drawn only into the
+  refraction buffer (`backWall`), so the back of the bottle is seen through the water. The GLB keeps the plain wall; `public/3d/viewer.html` applies the same look at load time.
 - `www/spec_v1.json`: the v1 spec (traced from renders). It is still used for label texture names and cap colours.
 - `emb_height.py`: builds the glass logo depth map `www/emblem_glass_height.png`. It takes the leaf shape from the glass line-logo
   and the depth from the tones of the cheers logogram: dark green is deep, light green is shallow, and the wordmark stays flush.

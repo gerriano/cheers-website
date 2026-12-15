@@ -370,9 +370,9 @@ function frostTexture(S, prof, phiHalf, y0, y1) {
 
 // ---------- materials ----------
 function pmat(o) { return new THREE.MeshPhysicalMaterial(o); }
-function makeMaterials(fam) {
+function makeMaterials(fam, forRender = false) {
   const glass = fam === 'glass';
-  return {
+  const M0 = {
     shell: pmat({
       name: glass ? 'glass' : 'pet', color: glass ? 0xeaf6f1 : 0xffffff,
       metalness: 0, roughness: 0.02, transparent: true, opacity: glass ? 0.10 : 0.08,
@@ -385,6 +385,42 @@ function makeMaterials(fam) {
       attenuationDistance: 0.6, specularIntensity: 1,
     }),
   };
+  // Renders use the clear-wall look. The GLB keeps the plain alpha-blend wall (glTF cannot store this blending);
+  // public/3d/viewer.html applies the same look at load time (clearLook).
+  if (forRender) clearLook(M0.shell, M0.water);
+  return M0;
+}
+// Clear wall: no diffuse colour of its own (a white wall at low opacity laid a milky veil over the water),
+// reflections at full strength (added), ~3 % absorption. Water touching the wall reflects very little.
+function clearLook(sh, water) {
+  sh.color.set(0x000000); sh.opacity = 0.03;
+  sh.blending = THREE.CustomBlending; sh.blendSrc = THREE.OneFactor; sh.blendDst = THREE.OneMinusSrcAlphaFactor;
+  sh.blendSrcAlpha = THREE.OneFactor; sh.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
+  water.specularIntensity = 0.25;
+}
+// far wall of the bottle, drawn only into the transmission buffer, so it is seen refracted through the water:
+// background x transmittance (dark where the wall turns away: ribs, panels, edges) + a faint reflection of the side lights
+function backWall(geo) {
+  const m = new THREE.ShaderMaterial({
+    uniforms: { uT0: { value: 0.5 }, uS: { value: 0.25 } },
+    vertexShader: `varying vec3 vN; varying vec3 vP;
+      void main(){ vec4 wp = modelMatrix * vec4(position,1.0); vP = wp.xyz; vN = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * wp; }`,
+    fragmentShader: `uniform float uT0; uniform float uS; varying vec3 vN; varying vec3 vP;
+      void main(){ vec3 V = normalize(cameraPosition - vP); vec3 N = normalize(vN);
+        float ndv = abs(dot(N, V));
+        float F = 0.05 + 0.95 * pow(1.0 - ndv, 5.0);
+        float T = mix(uT0, 1.0, smoothstep(0.08, 0.7, ndv)) * (1.0 - F) * (1.0 - F) / (0.95 * 0.95);
+        vec3 R = reflect(-V, -sign(dot(N, V)) * N);
+        float S = uS * smoothstep(0.75, 0.95, abs(R.x)) * smoothstep(-0.2, 0.4, R.y + 0.3);
+        gl_FragColor = vec4(vec3(S), clamp(T, 0.0, 1.0)); }`,
+    side: THREE.BackSide, depthWrite: false, depthTest: true,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor,
+    blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+  });
+  const mesh = new THREE.Mesh(geo, m); mesh.name = 'backwall_render_only'; mesh.renderOrder = 10;
+  mesh.onBeforeRender = (r) => { m.colorWrite = r.getRenderTarget() !== null; };
+  return mesh;
 }
 
 // ---------- bottle builder ----------
@@ -392,7 +428,7 @@ async function buildBottle(id, { forRender = false, seg = 128 } = {}) {
   /* seg may be overridden per family below */
   const S = SPEC[id], fam = S.family, glass = fam === 'glass';
   const root = new THREE.Group(); root.name = id;
-  const M = makeMaterials(fam);
+  const M = makeMaterials(fam, forRender);
   const prof = resample(S.profile, forRender ? 0.25 : 0.4);
   const bodyTop = prof[prof.length - 1][1];
   // finish stub hidden inside the cap (thread detail is not modelled: the cap covers it)
@@ -428,6 +464,7 @@ async function buildBottle(id, { forRender = false, seg = 128 } = {}) {
       const nt = await tex(S.base.normal_tex, false);
       const bm = M.shell.clone(); bm.name = 'glass_base';
       bm.opacity = 0.24; bm.color.set(0xdcece6);   // thick heavy base reads denser and slightly green (flint)
+      bm.blending = THREE.NormalBlending;
       bm.normalMap = nt; bm.clearcoatNormalMap = nt; bm.normalScale.set(1, 1); bm.clearcoatNormalScale.set(1, 1);
       const base = new THREE.Mesh(baseG, bm); base.name = 'bottle_base'; base.renderOrder = 3;
       root.add(base);
@@ -443,6 +480,10 @@ async function buildBottle(id, { forRender = false, seg = 128 } = {}) {
   } else shellAll = mergeGeometries([baseG, shellG]);
   const shell = new THREE.Mesh(shellAll, M.shell); shell.name = 'bottle'; shell.renderOrder = 3;
   root.add(shell);
+  if (forRender) {
+    root.add(backWall(shellAll));
+    shell.renderOrder = 1;   // the added wall is order-free; drawn first so the label that sits on it stays on top
+  }
 
   // water inside
   const wall = glass ? 3.0 : 0.45, baseT = glass ? 7 : 1.5;

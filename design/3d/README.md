@@ -112,8 +112,20 @@ const { scene } = await loader.loadAsync('/3d/models/alkaline-500.glb');
 ```
 
 Clear water only looks right with an environment map that has contrast, and with something behind it to refract.
-On a flat background it looks milky. `public/3d/viewer.html` shows the setup that works: a dark studio environment with soft boxes,
-plus a "black flag" card that is drawn only into the transmission buffer and kept behind the bottle as seen from the camera. Copy that setup.
+On a flat background it looks milky. `public/3d/viewer.html` shows the setup that works. **Copy that setup** (`clearLook`, `backWall` and the flag card):
+- A dark studio environment with soft boxes.
+- A "black flag" card that is drawn only into the transmission buffer and kept behind the bottle as seen from the camera.
+- **Clear-wall look**, applied at load time. In the GLB the wall (`pet` / `glass` material) is a plain white alpha-blend shell at 8 % opacity,
+  so that any glTF viewer can show it. Seen through two walls, that white laid a milky veil over the water. The viewer switches it to:
+  - no colour of its own, reflections added at full strength, ~3 % absorption (custom blending: one, one-minus-src-alpha);
+  - water reflections at 25 %, because water touching the wall reflects very little;
+  - labels, panels and prints drawn after the wall.
+- **Far wall in the refraction buffer.** three.js only refracts opaque objects, so the transparent wall behind the water was invisible through it,
+  and the water looked flat white. A copy of the wall's far side is drawn only into the transmission buffer, as background × transmittance:
+  darker where the wall turns away from the camera (ribs, panels, edges). The back of the bottle is then seen through the water.
+
+The renders use the same look (`clearLook` and `backWall` in `tools/3d-bottles/www/index.html`). glTF cannot store this blending,
+so a plain glTF viewer (for example `<model-viewer>`) shows the older, milkier look.
 
 ## Known limitations
 
