@@ -93,9 +93,9 @@ def alk_two(mid, left, ycut, ytop):
 # alk230 (dimensioned purple view)
 y, r = tr('alk230'); r = clean(y, r, 9, 0.5)
 g, rr = on_grid(y, r, 149.2)
-rr, g = finish_neck(g, rr, 132.0, 136.5, 13.9)
+rr, g = finish_neck(g, rr, 132.0, 136.3, 13.9)
 rr = base_round(g, smooth(rr, 0.4), 2.5)
-alk230 = dict(profile=rr, g=g, ringB=136.5, H=149.2, neck_r=13.9, ring_r=16.25,
+alk230 = dict(profile=rr, g=g, ringB=136.3, H=149.2, neck_r=13.9, ring_r=16.25,
               band=(80.3, 108.3), panels=(4.8, 60.0), rib_top=70.0, flute=(114.0, 131.0), waist=60.0)
 
 # alk500
@@ -120,9 +120,9 @@ ya, ra = tr('nat220a'); yb, rb = tr('nat220')
 g = np.arange(0, 145 + 1e-6, STEP)
 ra = np.interp(g, ya, clean(ya, ra, 9, 0.5)); rb = np.interp(g, yb, clean(yb, rb, 9, 0.5))
 rr = np.where(g < 10, np.minimum(ra, rb), np.where(g < 105, ra, rb))
-rr, g = finish_neck(g, rr, 126.5, 132.5, 14.0)
+rr, g = finish_neck(g, rr, 126.5, 132.4, 14.05)
 rr = base_round(g, smooth(rr, 0.4), 3.0)
-nat220 = dict(profile=rr, g=g, ringB=132.5, H=145.0, neck_r=14.0, ring_r=16.5,
+nat220 = dict(profile=rr, g=g, ringB=132.4, H=145.0, neck_r=14.05, ring_r=16.5,
               band=(64.7, 93.6), grip=(14.5, 58.0), shoulder=(104.0, 126.5), feet_h=6.0)
 
 # nat600: front view (b) except grip zone from side view (a), heavily smoothed (noisy scan)
@@ -140,9 +140,9 @@ nat600 = dict(profile=rr, g=g, ringB=207.6, H=220.2, neck_r=14.05, ring_r=16.5,
 # nat1500: panel-centred view (side silhouette = non-recessed)
 y, r = tr('nat1500b'); r = clean(y, r, 9, 0.5)
 g, rr = on_grid(y, r, 309.0)
-rr, g = finish_neck(g, rr, 290.9, 296.4, 14.0)
+rr, g = finish_neck(g, rr, 290.9, 296.4, 14.05)
 rr = base_round(g, smooth(rr, 0.4), 5.0)
-nat1500 = dict(profile=rr, g=g, ringB=296.4, H=309.0, neck_r=14.0, ring_r=16.5,
+nat1500 = dict(profile=rr, g=g, ringB=296.4, H=309.0, neck_r=14.05, ring_r=16.5,
                band=(133.0, 203.0), grip=(32.0, 133.0), shoulder=(206.0, 290.9), feet_h=10.0)
 
 
@@ -182,39 +182,70 @@ def derive(src, D_target, ml_brim, finish_h, nominal):
 # alk330: drawing "Botol new cheers 330 ml" Duta Perkasa 2018 (shaded silhouette view)
 y, r = tr('alk330'); r = clean(y, r, 9, 0.5)
 g, rr = on_grid(y, r, 180.0)
-rr, g = finish_neck(g, rr, 158.5, 161.0, 14.0)
+rr, g = finish_neck(g, rr, 158.5, 167.1, 13.9)   # finish = alkaline-500 master (same cap)
 rr = base_round(g, smooth(rr, 0.4), 3.0)
-alk330 = dict(profile=rr, g=g, ringB=161.0, H=180.0, neck_r=14.0, ring_r=16.5,
+alk330 = dict(profile=rr, g=g, ringB=167.1, H=180.0, neck_r=13.9, ring_r=16.25,
               band=(93.9, 128.8), panels=(13.2, 73.0), rib_top=93.0, flute=(131.0, 157.0), waist=74.0)
 # nat330: drawing "Bottle Cheers 330ml (2)" Duta Perkasa 2018 (shaded silhouette view)
 y, r = tr('nat330'); r = clean(y, r, 9, 0.5)
 g, rr = on_grid(y, r, 181.0)
 rr = rr * (56.0 / (2 * float(np.max(rr[(g > 6) & (g < 14)]))))   # drawing: base dia 56
-rr, g = finish_neck(g, rr, 156.3, 161.0, 14.0)
+rr, g = finish_neck(g, rr, 156.3, 168.4, 14.05)   # finish = natural-600 master (same cap)
 rr = base_round(g, smooth(rr, 0.4), 3.0)
-nat330 = dict(profile=rr, g=g, ringB=161.0, H=181.0, neck_r=14.0, ring_r=17.0,
+nat330 = dict(profile=rr, g=g, ringB=168.4, H=181.0, neck_r=14.05, ring_r=16.5,
               band=(77.6, 110.8), grip=(8.0, 77.6), shoulder=(115.3, 156.3), feet_h=6.0)
 
 # ---------------- glass ----------------
 y, r = tr('glass'); r = clean(y, r, 13, 0.5)
 g, rr = on_grid(y, r, 225.5)
+# the tracer caught the FILL POINT dimension line at y 194-201 (false 1.2 mm bulge right at the
+# water line): bridge it with a monotone cubic through the clean neck on both sides
+from scipy.interpolate import PchipInterpolator
+keep = (g < 189.5) | (g > 204.0)
+rr = PchipInterpolator(g[keep], rr[keep])(g)
+# trace reads small in the neck vs the drawing dims (o27.9 at fill point y195, o25.4 at y223.8):
+# blend a correction in above the shoulder so those two diameters are met
+dlt = np.interp(g, [195.0, 223.8], [13.95 - np.interp(195.0, g, rr), 12.70 - np.interp(223.8, g, rr)])
+w = np.clip((g - 150.0) / 40.0, 0, 1); w = w * w * (3 - 2 * w)
+rr = rr + dlt * w
 rr = smooth(rr, 0.8)
+# body: remove trace ripple (0.02-0.04 mm, shows as rings in reflections); fade in/out near heel and finish
+rs_ = gaussian_filter1d(rr, 2.0 / STEP, mode='nearest')
+wb = np.clip((g - 12.0) / 6.0, 0, 1) * np.clip((218.0 - g) / 6.0, 0, 1)
+print('glass ripple removed: max', round(float(np.max(np.abs(rr - rs_)[wb > 0])), 3), 'mm')
+rr = rr * (1 - wb) + rs_ * wb
 rr = base_round(g, rr, 4.0)
+print('glass neck r@195', round(float(np.interp(195, g, rr)), 2), 'r@223.8', round(float(np.interp(223.8, g, rr)), 2),
+      'max rise 150-223:', round(float(np.max(np.diff(rr[(g > 150) & (g < 223)]))), 4))
 glass = dict(profile=rr, g=g)
 
 
 # ---------------- assemble ----------------
+LABEL_SRC = {  # print files replaced since v1: (length, height) in mm incl. overlap
+    'natural-600': ('label_nat600.png', 220.0, 49.0),   # proof 2605-187 (May 2026), 300 dpi
+}
+
+
 def label_fit(old_label, r_band, band, name):
-    L0, H0 = old_label['length'], old_label['height']
-    L = 2 * math.pi * r_band + 6
-    s = L / L0
-    H = H0 * s
-    print(f"  label {name}: print {L0}x{H0} -> fit {L:.1f}x{H:.1f} (scale {s:.3f}); band {band[1]-band[0]:.1f} mm")
-    return dict(tex=old_label['tex'], length=round(L, 2), height=round(H, 2),
-                center_y=round((band[0] + band[1]) / 2, 2), print_length=L0, print_height=H0, scale=round(s, 4))
+    """labels are applied at true print size; any length beyond the circumference is the glue overlap"""
+    tex, L0, H0 = old_label['tex'], old_label['length'], old_label['height']
+    if name in LABEL_SRC:
+        tex, L0, H0 = LABEL_SRC[name]
+    C = 2 * math.pi * r_band
+    print(f"  label {name}: print {L0}x{H0} mm, band circumference {C:.1f} -> overlap {L0 - C:+.1f} mm; "
+          f"label height {H0} vs band {band[1]-band[0]:.1f} mm")
+    return dict(tex=tex, length=L0, height=H0,
+                center_y=round((band[0] + band[1]) / 2, 2), print_length=L0, print_height=H0, scale=1.0)
 
 
 def pet(sid, fam, ml, d, source, mould):
+    if fam == 'alkaline':
+        # the traced silhouette carries ripples from the horizontal ribs (up to ~1 mm); the ribs are added
+        # procedurally, so smooth the profile in the rib/panel zone (otherwise the smooth panel floors look dented)
+        g_, r_ = np.asarray(d['g'], float), np.asarray(d['profile'], float)
+        rs = gaussian_filter1d(r_, 3.0 / STEP, mode='nearest')
+        w = np.clip((g_ - 3.0) / 3.0, 0, 1) * np.clip((d['rib_top'] + 4.0 - g_) / 4.0, 0, 1)
+        d = dict(d, profile=r_ * (1 - w) + rs * w)
     prof = [[round(float(a), 3), round(float(b), 3)] for a, b in zip(d['profile'], d['g'])]
     ringB = d['ringB']; ring_t = 1.6
     cap_y0 = ringB + ring_t + 2.4          # tamper band (2.2 mm) sits just above the support ring
@@ -272,7 +303,8 @@ spec['glass-350'] = dict(family='glass', ml=350, source='drawing S-104-F (Muliag
                          profile=gp, finish=dict(neck_r=12.7),
                          cap=dict(y0=226.2, y1=241.0, r=14.6, color=OLD['glass-350']['cap']['color']),
                          fill_y=195.0, label=None,
-                         emblem=dict(tex='emblem_glass.png', width=45.0, center_y=103.3, deboss=0.5))
+                         emblem=dict(height_tex='emblem_glass_height.png', width=51.2, aspect=round(900/1704, 4), center_y=107.8, dmax=0.6,
+                                     note='leaf 25 mm tall, box 95.3-120.3 mm (drawing); depth map: dark-green areas 0.5 mm, light-green 0.2 mm, wordmark flush'))
 print('glass brim~', round(volume(gp, 225.5, 3.0, 7.0)), 'ml (inner, wall 3 mm assumed)')
 
 json.dump(spec, open(f'{ROOT}/www/spec.json', 'w'), indent=1)

@@ -28,20 +28,52 @@ How it was built:
   - Natural (2026 design: 220 / 600 / 1500): chevrons on the shoulder (4 groups of 3); a recessed frosted trapezoid panel on the front and back,
     each with 3 chevrons; bare chevrons on the sides; horizontal grooves; and a 5-foot petaloid base.
   - Natural 330 (2018 design): 3 groups of wide shoulder chevrons, zig-zag grooves across the label band, and the same type of grip panel.
-  - Glass: contour body (Ø65.6 / waist Ø58.8 / R100 shoulder), and the debossed logo at 90.8–115.8 mm.
+  - Glass: contour body (Ø65.6 / waist Ø58.8 / R100 shoulder), and the debossed logo, 25 mm tall, at 95.3–120.3 mm (see *Glass logo* below).
+    The neck meets the drawing's Ø27.9 at the fill point and Ø25.4 under the finish, with no step at the water line.
 - The bottom of every bottle is modelled from the bottom views on the drawings:
   - Natural (220 / 330 / 600 / 1500): 5 narrow spokes from a centre boss to the rim, central push-up, contact ring.
   - Alkaline (230 / 330 / 500 / 1200): 5 long spokes from a hub ring to the rim, with 5 short teardrops between them (10 grooves), plus two concentric rings.
   - Where each groove reaches the rim, the bottom edge rises into a small arch, as seen along the base in the side views.
   - Glass: Ø45 bearing ring with a 4.5 mm push-up.
   - The water surface follows the bottom shape (PET). In the glass bottle it sits flat on the thick glass base.
-- The cap is not on any drawing. Its height follows the finish height on the drawing (the cap sits on the support ring). Ø30.8 mm is an assumption.
+- **Caps are one size per family**, as on the real line: every alkaline bottle uses the alkaline-500 finish and cap (10.1 mm tall above the ring),
+  and every natural bottle uses the natural-600 finish and cap (9.8 mm). Cap Ø30.8 mm is an assumption (caps are not on the drawings).
+  The 330 ml drawings (2018) show a taller old finish; they now carry the master finish, so their neck between shoulder and ring is a little longer.
+
+### Labels
+
+Labels are applied at their **true print size**. A print longer than the bottle's circumference is a glue overlap (used when the label is not a shrink sleeve):
+the extra length is hidden at the back seam, half at each end.
+
+| label | overlap at the back | print height vs. drawn band |
+|---|---|---|
+| alkaline-230 | +17.6 mm | 33 mm vs. 28 mm |
+| alkaline-330 | +12.5 mm | 36 vs. 34.9 mm |
+| alkaline-500 | +6.1 mm | |
+| alkaline-1200 | +9.0 mm | |
+| natural-220 | +6.0 mm | |
+| natural-330 | +17.8 mm | 35 vs. 33.2 mm |
+| natural-600 | +12.1 mm (print 220 × 49 mm) | 49 vs. 50 mm |
+| natural-1500 | +11.6 mm | 73 vs. 70 mm |
+
+- natural-600 uses the May 2026 approved proof (2605-187, 300 dpi). The old 150 ppi file was soft.
+- natural-1500: the dashed cut guides at the top and bottom edge of the proof are removed.
+
+### Glass logo
+
+The logo is real geometry in the glass, not a print. A dense patch of the glass surface is displaced by a depth map
+(`tools/3d-bottles/www/emblem_glass_height.png`, made by `tools/3d-bottles/emb_height.py`):
+- The leaf shape is the glass line-logo, which the drawing hatches as *DEBOSSED 0.5*.
+- The depth follows the tones of the cheers logogram: dark-green areas are debossed 0.5 mm, light-green areas only about 0.2 mm, with a smooth slope between them.
+- The *cheers* wordmark is not debossed. It stays at the bottle surface, so it stands out most against the debossed leaf around it.
+- On clear glass a relief like this is subtle by nature: it shows through reflections and refraction, most clearly on a dark background or at an angle.
+
 
 ## Files
 
 | Path | What | Use |
 |---|---|---|
-| `public/3d/models/*.glb` | glTF 2.0 with Draco geometry and WebP textures, 120–690 KB each | Real-time 3D on the site (three.js / `<model-viewer>`) |
+| `public/3d/models/*.glb` | glTF 2.0 with Draco geometry and WebP textures, 0.3–1.1 MB each (no mesh simplification, see Rebuilding) | Real-time 3D on the site (three.js / `<model-viewer>`) |
 | `public/3d/renders/*.webp` | Transparent renders (front, ~18° angle, lineups, and a bottom detail view) | Images on the site |
 | `public/3d/viewer.html` | Preview page (`/3d/viewer.html`) | Checking the models in a browser |
 | `design/3d/renders/png/*.png` | Lossless transparent masters, 1200×1800 (lineups 2400/3200 wide) | Design work and print |
@@ -49,10 +81,10 @@ How it was built:
 | `tools/3d-bottles/` | The generator (drawing traces, procedural mould detail, labels, render and matting) | Rebuilding after a label or shape change |
 
 Each GLB contains these meshes:
-- `bottle`: thin PET or glass shell, alpha blend.
+- `bottle`: thin PET or glass shell, alpha blend. On the glass bottle the debossed logo is part of this mesh.
 - `water`: transmission with IOR 1.33, filled to the fill level on the drawing.
 - `cap`.
-- `label`, or `emblem` on the glass bottle.
+- `label` (PET only).
 - `neck_ring`.
 - `frosted_panel_front` and `frosted_panel_back` (natural only).
 
@@ -72,18 +104,13 @@ plus a "black flag" card that is drawn only into the transmission buffer. Copy t
 
 ## Known limitations
 
-- **Labels vs. the new bottles.** The label textures are the existing print files. Each one is scaled uniformly so that it wraps the drawn label band.
-  - alkaline-230: the print file is 171.9 mm long, which fits a Ø52.8 mm bottle. The drawn bottle has a Ø49.3 mm band (needs about 161 mm), so the label is shrunk 7 %.
-  - natural-330: the print file is 191 mm long (fits about Ø59 mm). The 2018 drawing has a Ø55 mm band, so the label is shrunk 6 %.
-    Either the label belongs to a newer 330 bottle, or the drawing is out of date. **Please confirm which one is current.**
-  - alkaline-330: the print file is 185 mm long; the 2018 drawing's Ø54.9 mm label band needs about 179 mm, so the label is shrunk 3.5 %.
-  - natural-220: no print file exists. The 330 artwork is used with the volume text removed.
+- **Label heights.** Three print files are taller than the label band on the drawing (alkaline-230 by 5 mm, alkaline-330 by 1 mm, natural-1500 by 3 mm),
+  so they overlap the grooves above and below the band a little. Either the drawings or the print files are out of date. **Please confirm which one is current.**
+  natural-220 has no print file of its own: the 330 artwork is used with the volume text removed.
 - **Mould detail is procedural.** Positions and sizes are measured from the drawings, but the facet shapes are not mould-exact. For exact geometry, use the supplier STEP/IGES files.
 - The finish threads are not modelled (the cap covers them).
 - The bottom detail follows the drawings' bottom views in layout and count, but the depths of the grooves are estimated (the drawings do not dimension them).
   Small marks (recycling code, cavity number, the lens-shaped dimples at the rim of the natural 2026 base) are not modelled.
-- The glass logo deboss is shown as a frosted overlay, not as geometry.
-- The natural-600 label source is a 150 ppi raster, so it is softer than the others when viewed up close.
 - The technical drawings themselves are **not** committed (this repository is public, and the glass drawing is marked confidential by Muliaglass).
   Only the traced profile numbers (`tools/3d-bottles/trace/td_trace.json`) are in the repo.
 
@@ -97,6 +124,9 @@ python3 build_spec.py .                      # trace/td_trace.json -> www/spec.j
 (cd www && python3 -m http.server 8765 &)    # builder page (three.js from CDN)
 node run.cjs x jobs.json                     # needs Playwright; writes out/glb_raw + out/raw
 npx @gltf-transform/cli optimize out/glb_raw/X.glb X.glb --compress draco --texture-compress webp \
-    --texture-size 2048 --simplify-error 0.0002 --join false --flatten false --instance false --palette false
+    --texture-size 2048 --simplify false --join false --flatten false --instance false --palette false
 python3 matte.py out/raw out/renders         # black/white difference matting -> PNG/WebP/JPG
 ```
+
+Do not turn mesh simplification back on in the optimize step: it breaks the thin edge of the water floor into jagged teeth
+(seen at the heel of the glass bottle) and flattens the glass logo relief. Without it the GLBs are somewhat larger but still small.

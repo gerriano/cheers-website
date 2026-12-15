@@ -7,9 +7,13 @@ See `design/3d/README.md` for the outputs and the steps to rebuild them.
 - `build_spec.py`:
   - Combines the traced views, cleans them, and adds the neck and support ring from the drawing dimensions.
   - Checks each profile's volume against the brimful capacity on its drawing.
-  - Fits each label to its label band and writes `www/spec.json`.
+  - Places each label at its true print size (the extra length is the glue overlap at the back), unifies the finish and cap per family (alkaline-500 and natural-600 are the masters), and writes `www/spec.json`.
 - `www/index.html`: the three.js builder. It handles the lathe geometry, the procedural mould detail from `spec.mould`, the modelled bottom (`baseHeightFn`: spokes, teardrops, push-up, rim arches), the frosted panels, label UVs, GLB export and the render passes.
 - `www/spec_v1.json`: the v1 spec (traced from renders). It is still used for label texture names and cap colours.
+- `emb_height.py`: builds the glass logo depth map `www/emblem_glass_height.png`. It takes the leaf shape from the glass line-logo
+  and the depth from the tones of the cheers logogram: dark green is deep, light green is shallow, and the wordmark stays flush.
+  Run it as `python3 -I emb_height.py <line-logo.png> <logogram.png> www/emblem_glass_height.png preview.png`.
+  The two logo files come from the brand logo folder and are not in this repo.
 - `run.cjs`: runs `jobs.json` in headless Chromium.
 - `matte.py`: recovers alpha from the black and white renders.
 - `legacy/`: the v1 scripts that traced the agency renders. They are kept for reference only.
