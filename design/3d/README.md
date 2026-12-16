@@ -87,7 +87,7 @@ The back carries the white ACL print from the 2026 artwork sheet (logo, *Air Min
 |---|---|---|
 | `public/3d/models/*.glb` | glTF 2.0 with Draco geometry and WebP textures, 0.3–1.1 MB each (no mesh simplification, see Rebuilding) | Real-time 3D on the site (three.js / `<model-viewer>`) |
 | `public/3d/renders/*.webp` | Transparent renders (front, ~18° angle, the glass back, lineups, and a bottom detail view) | Images on the site |
-| `public/3d/viewer.html` | Preview page (`/3d/viewer.html`) | Checking the models in a browser |
+| `public/3d/viewer.html` | Preview page (`/3d/viewer.html`) with camera angles and PNG export (see below) | Checking the models in a browser, quick mockup images |
 | `design/3d/renders/png/*.png` | Lossless transparent masters, 1200×1800 (lineups 2400/3200 wide) | Design work and print |
 | `design/3d/renders/studio/*.jpg` | The same renders on a light studio background with a soft shadow | Quick previews and slides |
 | `tools/3d-bottles/` | The generator (drawing traces, procedural mould detail, labels, render and matting) | Rebuilding after a label or shape change |
@@ -156,3 +156,19 @@ python3 matte.py out/raw out/renders         # black/white difference matting ->
 
 Do not turn mesh simplification back on in the optimize step: it breaks the thin edge of the water floor into jagged teeth
 (seen at the heel of the glass bottle) and flattens the glass logo relief. Without it the GLBs are somewhat larger but still small.
+
+## PNG export in the viewer
+
+`/3d/viewer.html` has an **Ekspor gambar** panel, so the team can make mockup images without 3D software.
+
+- **Sudut**: front, three-quarter, side and back camera angles (the logo faces the front). Dragging returns to a free angle.
+- **Latar**:
+  - *Transparan*: the bottle is rendered on black and on white and the alpha is taken from the difference. This is the same matting as `design/3d/renders/png`. Clear PET, glass and water stay see-through, so a background placed behind the PNG shows through the bottle (on a dark background the bottle looks dark, as in a photo).
+  - *Warna latar di atas*: an opaque PNG on the colour picked in the toolbar. Refraction is then computed against that colour, which is the most faithful result when the final background colour is known.
+- **Bingkai**:
+  - *Rapat ke botol*: cropped to the bottle with a 4% margin. Only that rectangle is rendered at full size (`camera.setViewOffset`).
+  - *Seperti di layar*, 1:1, 4:5, 9:16, 16:9: same vertical framing as the screen.
+- **Sisi terpanjang**: 1080, 2048 or 4096 px. This is limited by the device's GPU (at most 8192); the panel says when that happens.
+
+Export runs in the browser and nothing is uploaded. The file name records model, angle, size and transparency, e.g. `cheers-alkaline-500-serong-kanan-699x2048-transparan.png`.
+
