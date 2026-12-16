@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cheers — 3D bottle viewer</title>
+<style>
+  html, body { margin: 0; height: 100%; font: 14px/1.4 system-ui, sans-serif; background: #eef2f5; color: #1d2430; }
+  #ui { position: fixed; top: 12px; left: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+        background: rgba(255,255,255,.85); padding: 8px 10px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  select, input { font: inherit; }
+  #info { font-size: 12px; opacity: .75; }
+  canvas { display: block; }
+  button { font: inherit; padding: 4px 10px; border: 1px solid #c5ccd6; border-radius: 6px; background: #fff; cursor: pointer; }
+  button.primary { background: #d7262e; border-color: #d7262e; color: #fff; }
+  button:disabled { opacity: .5; cursor: progress; }
+  #exp { position: fixed; top: 64px; left: 12px; width: 270px; display: grid; gap: 8px;
+         background: rgba(255,255,255,.95); padding: 12px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+  #exp[hidden] { display: none; }
+  #exp label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #exp select { width: 150px; }
+  #exp small { opacity: .7; }
+  #x-out img { display: block; max-width: 100%; max-height: 220px; margin: 4px auto; border-radius: 6px;
+    background: repeating-conic-gradient(#d9dde2 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+  #x-out a { color: #d7262e; }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="ui">
+  <select id="model"></select>
+  <select id="view" title="Sudut kamera">
+    <option value="">Sudut: bebas</option>
+    <option value="0">Depan</option>
+    <option value="35">Serong kanan</option>
+    <option value="90">Samping kanan</option>
+    <option value="180">Belakang</option>
+    <option value="-90">Samping kiri</option>
+    <option value="-35">Serong kiri</option>
+  </select>
+  <label>Latar <input type="color" id="bg" value="#eef2f5"></label>
+  <label><input type="checkbox" id="spin" checked> Putar</label>
+  <button id="exp-toggle">Ekspor gambar</button>
+  <span id="info"></span>
+</div>
+<div id="exp" hidden>
+  <label>Latar
+    <select id="x-bg"><option value="transparent">Transparan</option><option value="color">Warna latar di atas</option></select></label>
+  <label>Bingkai
+    <select id="x-frame">
+      <option value="tight">Rapat ke botol</option>
+      <option value="screen">Seperti di layar</option>
+      <option value="1:1">1:1 (persegi)</option>
+      <option value="4:5">4:5 (feed)</option>
+      <option value="9:16">9:16 (story)</option>
+      <option value="16:9">16:9 (banner)</option>
+    </select></label>
+  <label>Sisi terpanjang
+    <select id="x-size"><option value="1080">1080 px</option><option value="2048" selected>2048 px</option><option value="4096">4096 px</option></select></label>
+  <button id="x-go" class="primary">Ekspor PNG</button>
+  <small>Sudut kamera mengikuti tampilan sekarang. Putaran otomatis berhenti saat ekspor.</small>
+  <div id="x-out"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const MODELS = ['alkaline-230','alkaline-330','alkaline-500','alkaline-1200',
+                'natural-220','natural-330','natural-600','natural-1500','glass-350'];
+const BASE = new URLSearchParams(location.search).get('base') || './models/';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#eef2f5');
+
+// Studio environment: dark room + soft boxes -> crisp reflections on clear PET/glass
+const pmrem = new THREE.PMREMGenerator(renderer);
+{
+  const env = new THREE.Scene();
+  env.add(new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: 0x2a2d31, side: THREE.BackSide })));
+  const box = (w, h, x, y, z, I) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(I, I, I), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
+  box(1.2, 6, -4.5, 0.5, 1.5, 6); box(1.2, 6, 4.5, 0.5, 1.5, 5); box(5, 5, 0, 4.9, 0, 3); box(3, 2, 0, 0.5, 4.9, 1.2); box(2, 6, 0, 0.5, -4.9, 2.5);
+  scene.environment = pmrem.fromScene(env, 0.03).texture;
+}
+const key = new THREE.DirectionalLight(0xffffff, 1.25); key.position.set(-2, 3, 3); scene.add(key);
+const rim = new THREE.DirectionalLight(0xffffff, 0.7); rim.position.set(3, 2, -2); scene.add(rim);
+scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+
+// "Black flag" card: only drawn into the transmission (refraction) buffer, never on screen.
+// Without it, clear water in front of a flat background has nothing to refract and looks milky.
+const flagTex = (() => {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 4;
+  const g = c.getContext('2d'); const im = g.createImageData(512, 4);
+  const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  for (let x = 0; x < 512; x++) {
+    const u = Math.abs(x / 511 - 0.5) * 2;
+    const v = Math.round(255 * (1 - 0.62 * ss(0.03, 0.26, u) * (1 - 0.4 * ss(0.55, 0.9, u))));
+    for (let y = 0; y < 4; y++) { const i = (y * 512 + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+  }
+  g.putImageData(im, 0, 0); return new THREE.CanvasTexture(c);
+})();
+const flagMat = new THREE.MeshBasicMaterial({ map: flagTex, toneMapped: false, depthWrite: false });
+const flag = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), flagMat);
+flag.onBeforeRender = (r) => { flagMat.colorWrite = r.getRenderTarget() !== null; flagMat.color.copy(scene.background); };
+scene.add(flag);
+
+// Clear-water look (the same as the renders). The GLB keeps a plain alpha-blend wall that any glTF viewer can show;
+// here it is switched to a clear wall, and the far wall is drawn into the refraction buffer so that the ribs,
+// panels and back of the bottle are seen through the water. Without this the water looks flat and milky.
+function clearLook(root) {
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const m = o.material;
+    if (m.transparent) o.renderOrder = 2;                            // labels, panels, prints: drawn over the wall they sit on
+    if (m.name === 'water') m.specularIntensity = 0.25;           // water against the wall reflects very little
+    if (m.name === 'pet' || m.name === 'glass') {                    // no white of its own, full-strength reflections
+      m.color.set(0x000000); m.opacity = 0.03;
+      m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor;
+      m.blendSrcAlpha = THREE.OneFactor; m.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
+      o.renderOrder = 1;
+      if (o.name === 'bottle') o.parent.add(backWall(o));
+    }
+  });
+}
+function backWall(src) {
+  const m = new THREE.ShaderMaterial({
+    vertexShader: `varying vec3 vN; varying vec3 vP;
+      void main(){ vec4 wp = modelMatrix * vec4(position,1.0); vP = wp.xyz; vN = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * wp; }`,
+    fragmentShader: `varying vec3 vN; varying vec3 vP;
+      void main(){ vec3 V = normalize(cameraPosition - vP); vec3 N = normalize(vN);
+        float ndv = abs(dot(N, V));
+        float F = 0.05 + 0.95 * pow(1.0 - ndv, 5.0);
+        float T = mix(0.5, 1.0, smoothstep(0.08, 0.7, ndv)) * (1.0 - F) * (1.0 - F) / (0.95 * 0.95);
+        vec3 R = reflect(-V, -sign(dot(N, V)) * N);
+        float S = 0.25 * smoothstep(0.75, 0.95, abs(R.x)) * smoothstep(-0.2, 0.4, R.y + 0.3);
+        gl_FragColor = vec4(vec3(S), clamp(T, 0.0, 1.0)); }`,
+    side: THREE.BackSide, depthWrite: false,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor,   // background x T + reflection
+    blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+  });
+  const w = new THREE.Mesh(src.geometry, m);
+  w.position.copy(src.position); w.quaternion.copy(src.quaternion); w.scale.copy(src.scale);
+  w.renderOrder = 10;
+  w.onBeforeRender = (r) => { m.colorWrite = r.getRenderTarget() !== null; };   // refraction buffer only
+  return w;
+}
+
+const camera = new THREE.PerspectiveCamera(22, innerWidth / innerHeight, 0.01, 20);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.autoRotate = true; controls.autoRotateSpeed = 1.2;
+
+const draco = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/draco/gltf/');
+const loader = new GLTFLoader().setDRACOLoader(draco);
+let current = null;
+
+async function load(name) {
+  const gltf = await loader.loadAsync(BASE + name + '.glb');
+  if (current) scene.remove(current);
+  current = gltf.scene; clearLook(current); scene.add(current);
+  const box = new THREE.Box3().setFromObject(current), size = box.getSize(new THREE.Vector3());
+  const H = size.y, D = Math.max(size.x, size.z);
+  flag.scale.set(D * 2.2, H * 1.3, 1); flag.userData.dist = D * 1.6; flag.position.set(0, H / 2, -D * 1.6);
+  controls.target.set(0, H / 2, 0);
+  const dist = (H * 1.25) / 2 / Math.tan(THREE.MathUtils.degToRad(11));
+  camera.position.set(0, H * 0.55, dist); camera.near = dist / 50; camera.far = dist * 10; camera.updateProjectionMatrix();
+  document.getElementById('info').textContent = `${name}: tinggi ${(H * 1000).toFixed(0)} mm, Ø ${(D * 1000).toFixed(0)} mm`;
+  window.loaded = name;
+}
+
+const sel = document.getElementById('model');
+for (const m of MODELS) sel.add(new Option(m, m));
+sel.onchange = () => load(sel.value);
+document.getElementById('bg').oninput = e => scene.background.set(e.target.value);
+document.getElementById('spin').onchange = e => { controls.autoRotate = e.target.checked; if (e.target.checked) viewSel.value = ''; };
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+// keep the flag card behind the bottle as seen from the camera, so refraction looks the same from every angle
+const _d = new THREE.Vector3();
+function placeFlag() {
+  if (!flag.userData.dist) return;
+  _d.subVectors(camera.position, controls.target).setY(0);
+  if (_d.lengthSq() < 1e-12) return;
+  _d.normalize();
+  flag.position.set(controls.target.x - _d.x * flag.userData.dist, controls.target.y, controls.target.z - _d.z * flag.userData.dist);
+  flag.lookAt(camera.position.x, controls.target.y, camera.position.z);
+}
+renderer.setAnimationLoop(() => { controls.update(); placeFlag(); renderer.render(scene, camera); });
+
+// ---------- Camera angles ----------
+const viewSel = document.getElementById('view');
+viewSel.onchange = () => {
+  if (viewSel.value === '') return;
+  const off = camera.position.clone().sub(controls.target);
+  const r = off.length(), elev = Math.asin(THREE.MathUtils.clamp(off.y / r, -1, 1));
+  const az = THREE.MathUtils.degToRad(+viewSel.value);
+  off.set(Math.sin(az) * Math.cos(elev), Math.sin(elev), Math.cos(az) * Math.cos(elev)).multiplyScalar(r);
+  camera.position.copy(controls.target).add(off);
+  setSpin(false); controls.update();
+};
+controls.addEventListener('start', () => { viewSel.value = ''; });
+function setSpin(on) { controls.autoRotate = on; document.getElementById('spin').checked = on; }
+
+// ---------- Export PNG ----------
+// Transparent PNG: the bottle is rendered twice, on black and on white, and the alpha comes from the difference
+// (the same black/white matting used for the delivered PNG renders). Clear PET, glass and water stay see-through
+// in the PNG, so whatever background it is placed on shows through the bottle, as it would in a photo.
+const LIN = new Float32Array(256);
+for (let i = 0; i < 256; i++) { const x = i / 255; LIN[i] = x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }
+const SRGB = new Uint8ClampedArray(4096);
+for (let i = 0; i < 4096; i++) { const x = i / 4095; SRGB[i] = Math.round(255 * (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055)); }
+
+const gl = renderer.getContext();
+const MAXDIM = Math.min(8192, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
+const grabCv = document.createElement('canvas'), grabCtx = grabCv.getContext('2d', { willReadFrequently: true });
+
+function renderAt(w, h, bg) {            // renders one frame at w x h on a flat background, returns RGBA bytes
+  renderer.setSize(w, h, false);
+  scene.background.set(bg);
+  placeFlag(); renderer.render(scene, camera);
+  grabCv.width = w; grabCv.height = h;
+  grabCtx.drawImage(renderer.domElement, 0, 0);
+  return grabCtx.getImageData(0, 0, w, h).data;
+}
+function matte(B, W, n) {                // -> { rgba, a } with straight (non-premultiplied) colour
+  const out = new Uint8ClampedArray(n * 4), a = new Float32Array(n);
+  for (let i = 0, j = 0; i < n; i++, j += 4) {
+    const br = LIN[B[j]], bg = LIN[B[j + 1]], bb = LIN[B[j + 2]];
+    let al = 1 - ((LIN[W[j]] - br) + (LIN[W[j + 1]] - bg) + (LIN[W[j + 2]] - bb)) / 3;
+    al = al < 0.004 ? 0 : Math.min(1, al);
+    a[i] = al;
+    if (al === 0) continue;
+    const k = 4095 / al;
+    out[j] = SRGB[Math.min(4095, Math.round(br * k))]; out[j + 1] = SRGB[Math.min(4095, Math.round(bg * k))];
+    out[j + 2] = SRGB[Math.min(4095, Math.round(bb * k))]; out[j + 3] = Math.round(al * 255);
+  }
+  return { rgba: out, a };
+}
+function bbox(a, w, h) {
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (a[y * w + x] > 0.008) {
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+  }
+  return x1 < 0 ? null : { x0, y0, x1: x1 + 1, y1: y1 + 1 };
+}
+
+async function exportPNG() {
+  const transparent = document.getElementById('x-bg').value === 'transparent';
+  const frame = document.getElementById('x-frame').value;
+  const size = +document.getElementById('x-size').value;
+  const out = document.getElementById('x-out'), go = document.getElementById('x-go');
+  go.disabled = true; out.textContent = 'Memproses…';
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+  const wasSpin = controls.autoRotate; controls.autoRotate = false;
+  const bgCol = '#' + scene.background.getHexString();
+  const pr = renderer.getPixelRatio(), aspect0 = camera.aspect;
+  let result, note = '';
+  try {
+    renderer.setPixelRatio(1);
+    let W, H;
+    if (frame === 'tight') {
+      // probe at low resolution with the screen framing, find the bottle, then render only that rectangle at full size
+      const ph = 600, pw = Math.max(1, Math.round(ph * aspect0));
+      const m = matte(renderAt(pw, ph, '#000000'), renderAt(pw, ph, '#ffffff'), pw * ph);
+      const b = bbox(m.a, pw, ph);
+      if (!b) throw new Error('Botol tidak terlihat di layar.');
+      const pad = Math.round(Math.max(b.x1 - b.x0, b.y1 - b.y0) * 0.04) + 2;
+      const cx0 = b.x0 - pad, cy0 = b.y0 - pad, cw = b.x1 - b.x0 + 2 * pad, ch = b.y1 - b.y0 + 2 * pad;
+      let s = size / Math.max(cw, ch);
+      if (Math.max(cw, ch) * s > MAXDIM) { s = MAXDIM / Math.max(cw, ch); note = ` (dibatasi kartu grafis perangkat ini)`; }
+      W = Math.round(cw * s); H = Math.round(ch * s);
+      camera.setViewOffset(Math.round(pw * s), Math.round(ph * s), Math.round(cx0 * s), Math.round(cy0 * s), W, H);
+    } else {
+      const ar = frame === 'screen' ? aspect0 : (([x, y]) => x / y)(frame.split(':').map(Number));
+      W = ar >= 1 ? size : Math.round(size * ar); H = ar >= 1 ? Math.round(size / ar) : size;
+      if (Math.max(W, H) > MAXDIM) { const k = MAXDIM / Math.max(W, H); W = Math.round(W * k); H = Math.round(H * k); note = ` (dibatasi kartu grafis perangkat ini)`; }
+      camera.aspect = ar; camera.updateProjectionMatrix();
+    }
+    let rgba;
+    if (transparent) rgba = matte(renderAt(W, H, '#000000'), renderAt(W, H, '#ffffff'), W * H).rgba;
+    else rgba = new Uint8ClampedArray(renderAt(W, H, bgCol));
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    cv.getContext('2d').putImageData(new ImageData(rgba, W, H), 0, 0);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    result = { blob, W, H };
+  } catch (e) {
+    out.textContent = 'Gagal ekspor: ' + e.message; console.error(e);
+  } finally {
+    camera.clearViewOffset(); camera.aspect = aspect0; camera.updateProjectionMatrix();
+    scene.background.set(bgCol);
+    renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight);
+    controls.autoRotate = wasSpin; go.disabled = false;
+  }
+  if (!result) return;
+  const view = viewSel.value === '' ? '' : '-' + viewSel.options[viewSel.selectedIndex].text.toLowerCase().replace(/\s+/g, '-');
+  const name = `cheers-${sel.value}${view}-${result.W}x${result.H}${transparent ? '-transparan' : ''}.png`;
+  const url = URL.createObjectURL(result.blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  out.innerHTML = '';
+  const img = new Image(); img.src = url; img.alt = name; out.appendChild(img);
+  const link = document.createElement('a'); link.href = url; link.download = name;
+  link.textContent = `Unduh lagi: ${result.W}×${result.H} px, ${(result.blob.size / 1048576).toFixed(1)} MB${note}`;
+  out.appendChild(link);
+  window.lastExport = { name, W: result.W, H: result.H, url };
+}
+document.getElementById('x-go').onclick = exportPNG;
+document.getElementById('exp-toggle').onclick = () => {
+  const p = document.getElementById('exp'); p.hidden = !p.hidden;
+  p.style.top = (document.getElementById('ui').getBoundingClientRect().bottom + 8) + 'px';   // below the toolbar, also when it wraps on phones
+};
+
+const first = new URLSearchParams(location.search).get('model') || 'alkaline-500';
+sel.value = first; load(first);
+window.viewer = { load, controls, renderer, exportPNG };
+</script>
+</body>
+</html>

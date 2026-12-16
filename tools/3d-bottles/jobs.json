@@ -1,0 +1,334 @@
+[
+{
+"type": "glb",
+"id": "alkaline-230",
+"out": "out/glb_raw/alkaline-230.glb"
+},
+{
+"type": "glb",
+"id": "alkaline-330",
+"out": "out/glb_raw/alkaline-330.glb"
+},
+{
+"type": "glb",
+"id": "alkaline-500",
+"out": "out/glb_raw/alkaline-500.glb"
+},
+{
+"type": "glb",
+"id": "alkaline-1200",
+"out": "out/glb_raw/alkaline-1200.glb"
+},
+{
+"type": "glb",
+"id": "natural-220",
+"out": "out/glb_raw/natural-220.glb"
+},
+{
+"type": "glb",
+"id": "natural-330",
+"out": "out/glb_raw/natural-330.glb"
+},
+{
+"type": "glb",
+"id": "natural-600",
+"out": "out/glb_raw/natural-600.glb"
+},
+{
+"type": "glb",
+"id": "natural-1500",
+"out": "out/glb_raw/natural-1500.glb"
+},
+{
+"type": "glb",
+"id": "glass-350",
+"out": "out/glb_raw/glass-350.glb"
+},
+{
+"type": "render",
+"ids": [
+"alkaline-230"
+],
+"w": 1200,
+"h": 1800,
+"out": "out/raw/alkaline-230_front",
+"opts": {}
+},
+{
+"type": "render",
+"ids": [
+"alkaline-230"
+],
+"w": 1200,
+"h": 1800,
+"out": "out/raw/alkaline-230_angle",
+"opts": {
+"yaw": -0.32,
+"elev": 8
+}
+},
+{
+"type": "render",
+"ids": [
+"alkaline-330"
+],
+"w": 1200,
+"h": 1800,
+"out": "out/raw/alkaline-330_front",
+"opts": {}
+},
+{
+"type": "render",
+"ids": [
+"alkaline-330"
+],
+"w": 1200,
+"h": 1800,
+"out": "out/raw/alkaline-330_angle",
+"opts": {
+"yaw": -0.32,
+"elev": 8
+}
+},
+{
+"type": "render",
+"ids": [
+"alkaline-500"
+],
+"w": 1200,
+"h": 1800,
+"out": "out/raw/alkaline-500_front",
+"opts": {}
+},
+{
+"type": "render",
+"ids": [
+"alkaline-500"
+],
+"w": 1200,
+"h": 1800,
+"out": "out/raw/alkaline-500_angle",
+"opts": {
+"yaw": -0.32,
+"elev": 8
+}
+},
+{
+"type": "render",
+"ids": [
+"alkaline-1200"
+],
+"w": 1200,
+"h": 1800,
+"out": "out/raw/alkaline-1200_front",
+"opts": {}
+},
+{
+"type": "render",
+"ids": [
+"alkaline-1200"
+],
+"w": 1200,
+"h": 1800,
+"out": "out/raw/alkaline-1200_angle",
+"opts": {
+"yaw": -0.32,
+"elev": 8
+}
+},
+{
+"type": "render",
+"ids": [
+"natural-220"
+],
+"w": 1200,
+"h": 1800,
+"out": "out/raw/natural-220_front",
+"opts": {}
+},
+{
+"type": "render",
+"ids": [
+"natural-220"
+],
+"w": 1200,
+"h": 1800,
+"out": "out/raw/natural-220_angle",
+"opts": {
+"yaw": -0.32,
+"elev": 8
+}
+},
+{
+"type": "render",
+"ids": [
+"natural-330"
+],
+"w": 1200,
+"h": 1800,
+"out": "out/raw/natural-330_front",
+"opts": {}
+},
+{
+"type": "render",
+"ids": [
+"natural-330"
+],
+"w": 1200,
+"h": 1800,
+"out": "out/raw/natural-330_angle",
+"opts": {
+"yaw": -0.32,
+"elev": 8
+}
+},
+{
+"type": "render",
+"ids": [
+"natural-600"
+],
+"w": 1200,
+"h": 1800,
+"out": "out/raw/natural-600_front",
+"opts": {}
+},
+{
+"type": "render",
+"ids": [
+"natural-600"
+],
+"w": 1200,
+"h": 1800,
+"out": "out/raw/natural-600_angle",
+"opts": {
+"yaw": -0.32,
+"elev": 8
+}
+},
+{
+"type": "render",
+"ids": [
+"natural-1500"
+],
+"w": 1200,
+"h": 1800,
+"out": "out/raw/natural-1500_front",
+"opts": {}
+},
+{
+"type": "render",
+"ids": [
+"natural-1500"
+],
+"w": 1200,
+"h": 1800,
+"out": "out/raw/natural-1500_angle",
+"opts": {
+"yaw": -0.32,
+"elev": 8
+}
+},
+{
+"type": "render",
+"ids": [
+"glass-350"
+],
+"w": 1200,
+"h": 1800,
+"out": "out/raw/glass-350_front",
+"opts": {}
+},
+{
+"type": "render",
+"ids": [
+"glass-350"
+],
+"w": 1200,
+"h": 1800,
+"out": "out/raw/glass-350_angle",
+"opts": {
+"yaw": -0.32,
+"elev": 8
+}
+},
+{
+"type": "render",
+"ids": [
+"glass-350"
+],
+"w": 1200,
+"h": 1800,
+"out": "out/raw/glass-350_back",
+"opts": {
+"yaw": 3.1416
+}
+},
+{
+"type": "render",
+"ids": [
+"alkaline-230",
+"alkaline-330",
+"alkaline-500",
+"alkaline-1200"
+],
+"w": 2400,
+"h": 1350,
+"out": "out/raw/lineup-alkaline",
+"opts": {
+"gap": 22,
+"margin": 1.18
+}
+},
+{
+"type": "render",
+"ids": [
+"natural-220",
+"natural-330",
+"natural-600",
+"natural-1500"
+],
+"w": 2400,
+"h": 1350,
+"out": "out/raw/lineup-natural",
+"opts": {
+"gap": 22,
+"margin": 1.18
+}
+},
+{
+"type": "render",
+"ids": [
+"alkaline-230",
+"alkaline-330",
+"alkaline-500",
+"alkaline-1200",
+"glass-350",
+"natural-1500",
+"natural-600",
+"natural-330",
+"natural-220"
+],
+"w": 3200,
+"h": 1350,
+"out": "out/raw/lineup-all",
+"opts": {
+"gap": 16,
+"margin": 1.14
+}
+},
+{
+"type": "render",
+"ids": [
+"natural-600",
+"alkaline-500",
+"glass-350"
+],
+"w": 1800,
+"h": 1400,
+"out": "out/raw/bottom-detail",
+"opts": {
+"yaw": -0.32,
+"elev": -55
+}
+}
+]
