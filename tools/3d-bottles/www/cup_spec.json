@@ -71,7 +71,8 @@
   "lug": null,
   "lid": {
    "tex": "lid_120.png",
-   "size": 104.0,
+   "size": 92.0,
+   "off": 5.0,
    "r_cut": 39.25,
    "tab_r": 15.0,
    "tip": 49.3
@@ -153,7 +154,8 @@
   "lug": null,
   "lid": {
    "tex": "lid_150.png",
-   "size": 104.0,
+   "size": 92.0,
+   "off": 5.0,
    "r_cut": 39.25,
    "tab_r": 15.0,
    "tip": 49.3
@@ -241,7 +243,8 @@
   },
   "lid": {
    "tex": "lid_220.png",
-   "size": 104.0,
+   "size": 92.0,
+   "off": 5.0,
    "r_cut": 39.25,
    "tab_r": 15.0,
    "tip": 49.3

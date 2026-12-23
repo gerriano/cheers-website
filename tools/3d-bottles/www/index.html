@@ -17,7 +17,7 @@ function tex(name, srgb = true) {
   if (!texCache[name]) {
     texCache[name] = new Promise(res => loader.load(name, t => {
       if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 8; res(t);
+      t.anisotropy = 16; res(t);
     }));
   }
   return texCache[name];
@@ -365,7 +365,7 @@ function frostTexture(S, prof, phiHalf, y0, y1) {
     }
   }
   ctx.putImageData(img, 0, 0);
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
   return t;
 }
 
@@ -401,20 +401,20 @@ function clearLook(sh, water) {
 }
 // far wall of the bottle, drawn only into the transmission buffer, so it is seen refracted through the water:
 // background x transmittance (dark where the wall turns away: ribs, panels, edges) + a faint reflection of the side lights
-function backWall(geo) {
+function backWall(geo, minT = 0) {   // minT: lower limit of the transmittance (thin PP cup walls stay light at grazing angles)
   const m = new THREE.ShaderMaterial({
-    uniforms: { uT0: { value: 0.5 }, uS: { value: 0.25 } },
+    uniforms: { uT0: { value: 0.5 }, uS: { value: 0.25 }, uMin: { value: minT } },
     vertexShader: `varying vec3 vN; varying vec3 vP;
       void main(){ vec4 wp = modelMatrix * vec4(position,1.0); vP = wp.xyz; vN = normalize(mat3(modelMatrix) * normal);
         gl_Position = projectionMatrix * viewMatrix * wp; }`,
-    fragmentShader: `uniform float uT0; uniform float uS; varying vec3 vN; varying vec3 vP;
+    fragmentShader: `uniform float uT0; uniform float uS; uniform float uMin; varying vec3 vN; varying vec3 vP;
       void main(){ vec3 V = normalize(cameraPosition - vP); vec3 N = normalize(vN);
         float ndv = abs(dot(N, V));
         float F = 0.05 + 0.95 * pow(1.0 - ndv, 5.0);
         float T = mix(uT0, 1.0, smoothstep(0.08, 0.7, ndv)) * (1.0 - F) * (1.0 - F) / (0.95 * 0.95);
         vec3 R = reflect(-V, -sign(dot(N, V)) * N);
         float S = uS * smoothstep(0.75, 0.95, abs(R.x)) * smoothstep(-0.2, 0.4, R.y + 0.3);
-        gl_FragColor = vec4(vec3(S), clamp(T, 0.0, 1.0)); }`,
+        gl_FragColor = vec4(vec3(S), clamp(mix(uMin, 1.0, T), 0.0, 1.0)); }`,
     side: THREE.BackSide, depthWrite: false, depthTest: true,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor,
     blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
@@ -704,7 +704,7 @@ async function buildCup(id, { forRender = false } = {}) {
   const shellAll = mergeGeometries([base, side]);
   const shell = new THREE.Mesh(shellAll, M.shell); shell.name = 'bottle'; shell.renderOrder = 3;
   root.add(shell);
-  if (forRender) { root.add(backWall(shellAll)); shell.renderOrder = 1; }
+  if (forRender) { root.add(backWall(shellAll, 0.65)); shell.renderOrder = 1; }
 
   // water: inside the wall, from the floor to the fill level that gives the nominal volume
   const wall = 0.35, wy0 = 0.6, fillY = S.fill_y;
@@ -735,7 +735,7 @@ async function buildCup(id, { forRender = false } = {}) {
     for (let j = 0; j <= NT; j++) {
       const th = 2 * Math.PI * j / NT, R = edgeR(th) * f, x = R * Math.sin(th), z = R * Math.cos(th);
       const [rf, yf] = fold(R);
-      pos.push(rf * Math.sin(th) * MM, yf * MM, rf * Math.cos(th) * MM); uv.push(x / Sz + 0.5, 0.5 - z / Sz);
+      pos.push(rf * Math.sin(th) * MM, yf * MM, rf * Math.cos(th) * MM); uv.push(x / Sz + 0.5, 0.5 - (z - L.off) / Sz);
     }
   }
   const C = NT + 1;
@@ -745,13 +745,14 @@ async function buildCup(id, { forRender = false } = {}) {
   lg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   lg.setIndex(idx); lg.computeVertexNormals();
   const lt = await tex(L.tex); lt.wrapS = lt.wrapT = THREE.ClampToEdgeWrapping;
-  const lm = pmat({ name: 'lid', map: lt, transparent: true, roughness: 0.45, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.12,
-    specularIntensity: 0.3, envMapIntensity: 0.55, side: THREE.DoubleSide, depthWrite: false });
+  const lc = 0.70;     // calibrated: solid inks render close to the approved sheet
+  const lm = pmat({ name: 'lid', map: lt, color: new THREE.Color(lc, lc, lc), transparent: true, roughness: 0.5, metalness: 0,
+    clearcoat: 0.04, clearcoatRoughness: 0.12, specularIntensity: 0.08, side: THREE.DoubleSide, depthWrite: false });
   const lid = new THREE.Mesh(lg, lm); lid.name = 'lid'; lid.renderOrder = 2;
   root.add(lid);
   // the clear film itself (glossy, see-through), slightly above the print
   const fg = lg.clone(); fg.translate(0, 0.03 * MM, 0);
-  const fm = M.shell.clone(); fm.name = 'pet'; fm.specularIntensity = 0.35; fm.clearcoat = 0.25;
+  const fm = M.shell.clone(); fm.name = 'pet'; fm.specularIntensity = 0.05; fm.clearcoat = 0.02;   // the softbox above must not wash out the print
   const film = new THREE.Mesh(fg, fm); film.name = 'lid_film'; film.renderOrder = 1;
   root.add(film);
   // (no opaque back copy for the lid: the water is under it, and the refraction pass would show a ghost of the lid)
@@ -855,21 +856,27 @@ function camFor(W, H, aspect, { elev = 4, fov = 18, margin = 1.10 } = {}) {
   return cam;
 }
 
-function grab() { return renderer.domElement.toDataURL('image/png'); }
+// ss = supersampling: rendered ss x larger and averaged down, so small print stays legible
+function grab(ss = 1) {
+  if (ss === 1) return renderer.domElement.toDataURL('image/png');
+  const s = renderer.domElement, c = document.createElement('canvas'); c.width = s.width / ss; c.height = s.height / ss;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(s, 0, 0, c.width, c.height);
+  return c.toDataURL('image/png');
+}
 
 // renders the same view on black and on white (for difference matting)
 window.renderPair = async (ids, w, h, opts = {}) => {
-  renderer.setSize(w, h);
+  const ss = opts.ss || 1; renderer.setSize(w * ss, h * ss);
   const { scene, W, H } = await stage(ids, opts);
   const cam = camFor(W, H, w / h, opts);
   const out = {};
   for (const [k, col] of [['black', 0x000000], ['white', 0xffffff]]) {
     scene.background = new THREE.Color(col);
-    renderer.render(scene, cam); out[k] = grab();
+    renderer.render(scene, cam); out[k] = grab(ss);
   }
   if (opts.studio) {
     scene.background = new THREE.Color(opts.studio);
-    renderer.render(scene, cam); out.studio = grab();
+    renderer.render(scene, cam); out.studio = grab(ss);
   }
   return out;
 };
@@ -878,7 +885,7 @@ window.exportGLB = async (id) => {
   const obj = await buildAny(id, { forRender: false, seg: 96 });
   const scene = new THREE.Scene(); scene.add(obj);
   const exp = new GLTFExporter();
-  const buf = await exp.parseAsync(scene, { binary: true, maxTextureSize: 2048 });
+  const buf = await exp.parseAsync(scene, { binary: true, maxTextureSize: 4096 });   // cup lids: small print
   const bytes = new Uint8Array(buf); let s = '';
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
   return { b64: btoa(s), info: obj.userData };

@@ -101,11 +101,16 @@ There are no technical drawings for the cups. Each cup is built from four source
 | cup-150 | 58 mm | 52 mm | 64.5 / 73.5 mm | ~156 ml | 55.7 mm | smooth upper wall; 14 round-top panels on the lower third |
 | cup-220 | 95 mm | 42 mm | 65.0 / 73.5 mm | ~223 ml | 93.4 mm | 56 fine raised helical ribs (~38°), running down to the right on the near side; a small oval stacking lug on the plain band above the heel |
 
-- **Lid.** The artwork is cut from the approval sheets (row A, lid 2):
-  - The die lines are removed.
-  - The sheets' grey "transparent" swatch is keyed out: unprinted film is clear, and the gradients fade into clear film. The white ink (wordmark, barcode panel) stays opaque.
-  - The lid is turned 45° so the wordmark reads level from the front. The pull tab then points to the front.
-- **Centring (deviation from the print).** On the die layout the composition (top text to bottom text) sits ~2.6 mm off the lid centre, towards the pull tab.
+- **Lid artwork.** Rendered from the designer's vector PDFs (not in this repo), so the small print is as sharp as the print file:
+  - 120: "Cuplid_Natural Baru_120ml_2025_Final Cetak"; 150: "Label_Cuplid_Natural Baru_150ml_2024_Final Cetak"; 220: "Cuplid_Natural Baru_220ml_2026_BSP X ABR_Final".
+  - Each is registered on its approved Supernova sheet: same physical scale (within 0.1 %), and the ink colours are fitted to the sheet (mean error 1.7 / 255).
+  - 150: brought up to the approved Dec 2026 version. The SNI 3553:2023 code is added (taken from the 220 PDF; it decodes to the same link as on the approved sheet) and the "SNI 3553:2015" line is removed.
+    The barcode digits, a 1-bit bitmap in that PDF, are set in the digit shapes of the 120.
+  - The grey "transparent" fill is rendered once white and once black, which gives the exact alpha: unprinted film is clear.
+  - The barcode and every QR code decode from the textures and from the `cup-*_top` renders.
+  - The supplier's tiny position code on the pull tab is left out.
+  - Texture: 4096 px for 92 mm in the renders, 3072 px in the GLBs. In your own scene, set `texture.anisotropy` to the maximum (as `viewer.html` does), or the print blurs at an angle.
+- **Centring (deviation from the print).** On the die layout the composition (top text to bottom text) sits 3.3 mm (120, 150) and 4.7 mm (220) off the lid centre, towards the pull tab.
   The model moves it onto the cup axis, so the design is centred on the cup.
 - **Fold.** The lid is flat over the opening and the sealing lip (up to Ø73.5). The rest of the film (the 2.5 mm overhang to Ø78.5, and the pull tab) is folded down around the lip, as on the real cups.
   From above the lid is hardly wider than the cup, and the outer edge of the print wraps over the rim.
@@ -115,7 +120,6 @@ There are no technical drawings for the cups. Each cup is built from four source
   - a concentric groove and a shallow dome in the middle.
 
   The render `bottom-detail-cups` shows it.
-- **Resolution.** The sheets are ~11.8 px/mm JPGs, upscaled to a 2048 px texture (104 mm square). The small legal text is soft close up.
 - **Approximate.** Flute, panel and rib depths, the heel radius and the bottom step heights are estimates from the videos.
   The wall is slightly convex. The QC inner diameters with the table's bottom diameters only reach the minimum volume that way.
   The production code ink and the embossed text on the bottom (220) are not modelled.
@@ -195,6 +199,8 @@ npx @gltf-transform/cli optimize out/glb_raw/X.glb X.glb --compress draco --text
 python3 matte.py out/raw out/renders         # black/white difference matting -> PNG/WebP/JPG
 ```
 
+For the cups use `--texture-size 3072` (small print on the lid).
+
 Do not turn mesh simplification back on in the optimize step: it breaks the thin edge of the water floor into jagged teeth
 (seen at the heel of the glass bottle) and flattens the glass logo relief. Without it the GLBs are somewhat larger but still small.
 
@@ -202,7 +208,7 @@ Do not turn mesh simplification back on in the optimize step: it breaks the thin
 
 `/3d/viewer.html` has an **Ekspor gambar** panel, so the team can make mockup images without 3D software.
 
-- **Sudut**: front, three-quarter, side and back camera angles (the logo faces the front). Dragging returns to a free angle.
+- **Sudut**: front, three-quarter, side, back and top camera angles (the logo faces the front). Dragging returns to a free angle.
 - **Latar**:
   - *Transparan*: the bottle is rendered on black and on white and the alpha is taken from the difference. This is the same matting as `design/3d/renders/png`. Clear PET, glass and water stay see-through, so a background placed behind the PNG shows through the bottle (on a dark background the bottle looks dark, as in a photo).
   - *Warna latar di atas*: an opaque PNG on the colour picked in the toolbar. Refraction is then computed against that colour, which is the most faithful result when the final background colour is known.

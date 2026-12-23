@@ -43,5 +43,5 @@ for k, c in cups.items():
     print(k, 'brimful %.1f ml' % brim, 'fill for %d ml at y=%.1f (headspace %.1f mm)' % (c['ml'], fy, c['H'] - fy))
     out[k] = dict(family='cup', ml=c['ml'], source='sizes table (Dec 2026) + reference videos; lid: Supernova sheets',
                   height=c['H'], profile=p, flange=dict(r_in=c['d_in'] / 2, r_out=c['d_out'] / 2, t=c['lip']), fill_y=round(fy, 2),
-                  mould=md, base=c['base'], lug=c.get('lug'), lid=dict(tex=f'lid_{c["ml"]}.png', size=104.0, r_cut=39.25, tab_r=15.0, tip=49.3))
+                  mould=md, base=c['base'], lug=c.get('lug'), lid=dict(tex=f'lid_{c["ml"]}.png', size=92.0, off=5.0, r_cut=39.25, tab_r=15.0, tip=49.3))
 json.dump(out, open(sys.argv[1], 'w'), indent=1)

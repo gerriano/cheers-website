@@ -35,6 +35,7 @@
     <option value="35">Serong kanan</option>
     <option value="90">Samping kanan</option>
     <option value="180">Belakang</option>
+    <option value="top">Atas</option>
     <option value="-90">Samping kiri</option>
     <option value="-35">Serong kiri</option>
   </select>
@@ -118,6 +119,7 @@ function clearLook(root) {
   root.traverse(o => {
     if (!o.isMesh) return;
     const m = o.material;
+    if (m.map) { m.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); m.map.needsUpdate = true; }   // print stays sharp at an angle
     if (m.transparent) o.renderOrder = 2;                            // labels, panels, prints: drawn over the wall they sit on
     if (m.name === 'water') m.specularIntensity = 0.25;           // water against the wall reflects very little
     if (m.name === 'pet' || m.name === 'glass') {                    // no white of its own, full-strength reflections
@@ -125,23 +127,24 @@ function clearLook(root) {
       m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor;
       m.blendSrcAlpha = THREE.OneFactor; m.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
       o.renderOrder = 1;
-      if (o.name === 'bottle') o.parent.add(backWall(o));
+      if (o.name === 'bottle') o.parent.add(backWall(o, root.getObjectByName('lid') ? 0.65 : 0));   // thin PP cup walls stay light
     }
   });
 }
-function backWall(src) {
+function backWall(src, minT = 0) {
   const m = new THREE.ShaderMaterial({
+    uniforms: { uMin: { value: minT } },
     vertexShader: `varying vec3 vN; varying vec3 vP;
       void main(){ vec4 wp = modelMatrix * vec4(position,1.0); vP = wp.xyz; vN = normalize(mat3(modelMatrix) * normal);
         gl_Position = projectionMatrix * viewMatrix * wp; }`,
-    fragmentShader: `varying vec3 vN; varying vec3 vP;
+    fragmentShader: `uniform float uMin; varying vec3 vN; varying vec3 vP;
       void main(){ vec3 V = normalize(cameraPosition - vP); vec3 N = normalize(vN);
         float ndv = abs(dot(N, V));
         float F = 0.05 + 0.95 * pow(1.0 - ndv, 5.0);
         float T = mix(0.5, 1.0, smoothstep(0.08, 0.7, ndv)) * (1.0 - F) * (1.0 - F) / (0.95 * 0.95);
         vec3 R = reflect(-V, -sign(dot(N, V)) * N);
         float S = 0.25 * smoothstep(0.75, 0.95, abs(R.x)) * smoothstep(-0.2, 0.4, R.y + 0.3);
-        gl_FragColor = vec4(vec3(S), clamp(T, 0.0, 1.0)); }`,
+        gl_FragColor = vec4(vec3(S), clamp(mix(uMin, 1.0, T), 0.0, 1.0)); }`,
     side: THREE.BackSide, depthWrite: false,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor,   // background x T + reflection
     blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
@@ -159,7 +162,8 @@ controls.enableDamping = true; controls.autoRotate = true; controls.autoRotateSp
 
 const draco = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/draco/gltf/');
 const loader = new GLTFLoader().setDRACOLoader(draco);
-let current = null;
+const viewSel = document.getElementById('view');
+let current = null, home = 0;   // home = the model's default camera elevation
 
 async function load(name) {
   const gltf = await loader.loadAsync(BASE + name + '.glb');
@@ -172,8 +176,10 @@ async function load(name) {
   controls.target.set(0, H / 2, 0);
   // cups: the printed lid is the front of the pack, so look from higher up and frame the width
   const cup = name.startsWith('cup-');
-  const dist = Math.max(H * 1.25, cup ? D * 1.35 : 0) / 2 / Math.tan(THREE.MathUtils.degToRad(11));
-  const elev = cup ? THREE.MathUtils.degToRad(28) : Math.atan2(H * 0.05, dist);
+  const a28 = THREE.MathUtils.degToRad(28), seen = cup ? H * Math.cos(a28) + D * Math.sin(a28) : H;   // height as seen from the camera
+  const dist = Math.max(seen * (cup ? 1.35 : 1.25), cup ? D * 1.35 : 0) / 2 / Math.tan(THREE.MathUtils.degToRad(11));
+  const elev = cup ? a28 : Math.atan2(H * 0.05, dist);
+  home = elev; viewSel.value = '';
   camera.position.set(0, H / 2 + Math.sin(elev) * dist, Math.cos(elev) * dist); camera.near = dist / 50; camera.far = dist * 10; camera.updateProjectionMatrix();
   document.getElementById('info').textContent = `${name}: tinggi ${(H * 1000).toFixed(0)} mm, Ø ${(D * 1000).toFixed(0)} mm`;
   window.loaded = name;
@@ -198,12 +204,13 @@ function placeFlag() {
 renderer.setAnimationLoop(() => { controls.update(); placeFlag(); renderer.render(scene, camera); });
 
 // ---------- Camera angles ----------
-const viewSel = document.getElementById('view');
 viewSel.onchange = () => {
   if (viewSel.value === '') return;
   const off = camera.position.clone().sub(controls.target);
-  const r = off.length(), elev = Math.asin(THREE.MathUtils.clamp(off.y / r, -1, 1));
-  const az = THREE.MathUtils.degToRad(+viewSel.value);
+  const top = viewSel.value === 'top', r = off.length();
+  let elev = Math.asin(THREE.MathUtils.clamp(off.y / r, -1, 1)); if (elev > 1.2) elev = home;   // coming back from the top view
+  if (top) elev = THREE.MathUtils.degToRad(82);
+  const az = top ? 0 : THREE.MathUtils.degToRad(+viewSel.value);
   off.set(Math.sin(az) * Math.cos(elev), Math.sin(elev), Math.cos(az) * Math.cos(elev)).multiplyScalar(r);
   camera.position.copy(controls.target).add(off);
   setSpin(false); controls.update();

@@ -1,105 +1,151 @@
-# Build a lid texture (RGBA) from a Supernova approval sheet: one lid (row A, col 2), die lines removed,
-# the grey "transparent" background keyed out, rotated so the logo reads level with the pull tab at the bottom.
-import numpy as np, sys, cv2
+# Lid textures (RGBA) from the designer's vector PDFs, checked against and coloured like the approved Supernova sheets.
+#   python3 -I lid_tex.py <src dir with lid{120,150,220}.pdf + sheet{120,150,220}.jpg> <out dir>
+# The PDFs' grey "transparent" fill is rendered once white and once black: the difference gives the exact alpha.
+import sys, numpy as np, cv2, pymupdf
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
-src, out = sys.argv[1], sys.argv[2]
-PXMM = 11.8026
-im = np.array(Image.open(src).convert('RGB'))
-k = 9331 / 2576
-x0, y0, W = int(478 * k), int(150 * k), int(300 * k)
-c = im[y0:y0 + W, x0:x0 + W].copy()
-r, g, b = [c[..., i].astype(int) for i in range(3)]
-blk = (r < 90) & (g < 90) & (b < 90) & (abs(r - g) < 20) & (abs(g - b) < 20)
-ys, xs = np.nonzero(blk)
-best = (0, W // 2, W // 2)
-for cx in range(W // 2 - 60, W // 2 + 61, 2):
-    for cy in range(W // 2 - 60, W // 2 + 61, 2):
-        d = np.hypot(xs - cx, ys - cy); h, _ = np.histogram(d, bins=np.arange(370, 450, 1)); s = np.sort(h)[-2:].sum()
-        if s > best[0]: best = (s, cx, cy)
-_, cx, cy = best
-# die lines: magenta dashes anywhere, black dashes on the two seal rings
-red = (r > 140) & (r - g > 45) & (r - b > 10)
-yy, xx = np.mgrid[0:W, 0:W]; rr = np.hypot(xx - cx, yy - cy) / PXMM
-bgm = ((abs(r - 215) < 14) & (abs(g - 214) < 14) & (abs(b - 212) < 14)).astype(np.float32)
-bgfrac = cv2.blur(bgm, (15, 15))
-satn = cv2.blur((np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b)).astype(np.float32), (21, 21))          # the dashes cross clear film; where they cross print, leave the print alone
-ring = ((abs(rr - 33.0) < 0.7) | (abs(rr - 36.5) < 0.7)) & (r < 170) & (abs(r - g) < 26) & (abs(g - b) < 26) & ((bgfrac > 0.45) | (satn > 12))
-mask = (red | ring).astype(np.uint8) * 255
-mask = cv2.dilate(mask, np.ones((7, 7), np.uint8))
-c = cv2.inpaint(c, mask, 6, cv2.INPAINT_TELEA)
-# smooth JPEG blocking in the soft gradients, keep edges (text, logo) sharp
-c = cv2.bilateralFilter(c, 9, 10, 4)
-c = cv2.bilateralFilter(c, 9, 10, 4)
-# background grey (the "transparent" swatch)
-bgpix = c[(rr > 40) & (rr < 41.5)]
-G = np.median(bgpix.reshape(-1, 3), axis=0); print('centre', cx, cy, 'grey', G)
-# rotate 45deg clockwise about the lid centre (tab bottom-right -> bottom), output 104 x 104 mm at 2048 px
-S = 104.0; N = 2048; sc = N / S / PXMM
-M = cv2.getRotationMatrix2D((float(cx), float(cy)), -45, sc)
-M[0, 2] += N / 2 - cx; M[1, 2] += N / 2 - cy
-rot = cv2.warpAffine(c, M, (N, N), flags=cv2.INTER_LANCZOS4, borderValue=tuple(int(v) for v in G))
-f = rot.astype(np.float64)
-d = np.sqrt(((f - G) ** 2).sum(2))
-a = np.clip((d - 9) / 40.0, 0, 1)
-# light, unsaturated pixels: only near-white counts as white ink (the gradients fade to clear film, not to white)
-L = f.mean(2); sat = f.max(2) - f.min(2)
-light = (L > G.mean()) & (sat < 22)
-a = np.where(light, np.clip((L - 238) / 12.0, 0, 1), a)
-# white ink shapes enclosed by print (letters, the registered mark): solid white, whatever the JPEG noise
-cand = ((L > 225) & (sat < 30)).astype(np.uint8)
-bgish = (np.abs(f - G).max(2) < 12).astype(np.uint8)
-n, lab, st, _ = cv2.connectedComponentsWithStats(cand, 8)
-for i in range(1, n):
-    if st[i, cv2.CC_STAT_AREA] < 150: continue
-    x, y, w, h = st[i, 0], st[i, 1], st[i, 2], st[i, 3]
-    sub = (lab[max(0, y - 3):y + h + 3, max(0, x - 3):x + w + 3] == i).astype(np.uint8)
-    ring_ = cv2.dilate(sub, np.ones((5, 5), np.uint8)) - sub
-    bsub = bgish[max(0, y - 3):y + h + 3, max(0, x - 3):x + w + 3]
-    if (bsub[ring_ > 0].mean() if ring_.any() else 1) < 0.12:
-        a[lab == i] = 1.0
-        f[lab == i] = 255
-a_s = cv2.GaussianBlur(a.astype(np.float32), (0, 0), 1.6)
-a = np.where(a < 0.6, np.minimum(a, a_s * 1.15), a)   # calm the JPEG noise in faint areas, keep print edges sharp
-col = G + (f - G) / np.maximum(a, 1e-3)[..., None]
-col[a >= 0.999] = f[a >= 0.999]
-col = np.clip(col, 0, 255)
-# centre the composition on the cup (the die layout places it ~3.4 mm towards the pull tab): bounding box of the solid
-# print inside the seal ring (wordmark, leaves, texts, codes; not the side bands that run out to the cut line)
-pxmm = N / S
-yy2, xx2 = np.mgrid[0:N, 0:N]
-rr2 = np.hypot(xx2 - N / 2, yy2 - N / 2) / pxmm
-solid = (a > 0.9) & (rr2 < 36.0)
-ys_, xs_ = np.nonzero(solid)
-# ignore the small supplier code near the tab: keep rows that hold a real share of the print
-rows = np.bincount(ys_, minlength=N); keep = rows > 6
-ys_ = ys_[keep[ys_]]; xs_ = xs_[keep[ys_]] if False else np.nonzero(solid & keep[:, None])[1]
-cyb = (np.nonzero(keep)[0].min() + np.nonzero(keep)[0].max()) / 2
-cols_ = np.bincount(xs_, minlength=N); keepc = np.nonzero(cols_ > 6)[0]
-cxb = (keepc.min() + keepc.max()) / 2
-dx, dy = N / 2 - cxb, N / 2 - cyb
-print('composition centre offset (mm): dx %.2f dy %.2f' % (-dx / pxmm, -dy / pxmm))
-Mt = np.float32([[1, 0, dx], [0, 1, dy]])
-col = cv2.warpAffine(col.astype(np.float32), Mt, (N, N), flags=cv2.INTER_LANCZOS4, borderValue=(0, 0, 0)).astype(np.float64)
-a = cv2.warpAffine(a.astype(np.float32), Mt, (N, N), flags=cv2.INTER_LINEAR, borderValue=0).astype(np.float64)
-col = np.clip(col, 0, 255); a = np.clip(a, 0, 1)
-# cut shape: circle R39.25 union the bottom quadrant rounded to a tab (corner radius 15) -> tip at 49.3 mm
-px = (np.arange(N) + 0.5) / N * S - S / 2
-X, Y = np.meshgrid(px, px)           # Y down (image), tab now points to +Y
-Rc, rc = 39.25, 15.0
-circ = np.hypot(X, Y) - Rc
-# rounded square quadrant rotated by 45deg so its corner points to +Y
-U = (X + Y) / np.sqrt(2); V = (Y - X) / np.sqrt(2)
-qx, qy = np.maximum(U, 0), np.maximum(V, 0)   # region U>=0 & V>=0 is the quadrant towards +Y
-dq = np.hypot(np.maximum(qx - (Rc - rc), 0), np.maximum(qy - (Rc - rc), 0)) - rc
-inq = (U >= -1e9)
-sq = np.where((U > -Rc) & (V > -Rc), np.maximum(dq, np.maximum(-U - Rc, -V - Rc)), 1e9)
-quad = np.where((U >= 0) & (V >= 0), dq, 1e9)
-sd = np.minimum(circ, quad)
-shape = np.clip(0.5 - sd / (S / N), 0, 1)
-alpha = a * shape
-rgba = np.dstack([col, alpha * 255]).round().astype(np.uint8)
-rgba[alpha == 0, :3] = 0
-Image.fromarray(rgba, 'RGBA').save(out, optimize=True)
-Image.fromarray((shape * 255).astype(np.uint8)).save(out.replace('.png', '_shape.png'))
-print('saved', out)
+SRC, OUT = sys.argv[1], sys.argv[2]
+DPI, N, SIZE, OFF = 1100, 4096, 92.0, 5.0         # texture: SIZE mm square, centre OFF mm towards the pull tab
+PXS = 11.8026                                      # px/mm of the approval sheets
+CLIP = {120: (156.9, 99.9), 150: (467.7, 172.9), 220: (298.8, 161.8)}
+GREY = b'0.00 0.00 0.00 0.40 scn'
+
+def render(ml, k):
+    d = pymupdf.open(f'{SRC}/lid{ml}.pdf'); p = d[0]; x = p.get_contents()[0]; st = d.xref_stream(x)
+    assert GREY in st
+    st = st.replace(GREY, b'0.00 0.00 0.00 %.2f scn' % k)
+    import re                                      # the dotted seal guide: a stroke in 30 % grey -> not painted
+    st, n = re.subn(rb'(0\.00 0\.00 0\.00 0\.30 SCN[^S]*?[\r\n]+)s([\r\n])', rb'\1n\2', st)
+    d.update_stream(x, st)
+    x0, y0 = CLIP[ml]
+    pm = p.get_pixmap(dpi=DPI, clip=pymupdf.Rect(x0 - 2, y0 - 2, x0 + 223.2, y0 + 252), alpha=False)
+    return np.frombuffer(pm.samples, np.uint8).reshape(pm.h, pm.w, 3).astype(np.float32), n
+
+def art(ml):                                       # -> straight colour (0..255), alpha (0..1)
+    W, n = render(ml, 0); B, _ = render(ml, 1); G, _ = render(ml, .4)
+    print(ml, 'guide strokes removed', n)
+    out = (B.min(2) > 250).astype(np.uint8); ff = np.zeros((out.shape[0] + 2, out.shape[1] + 2), np.uint8)
+    for c in ((0, 0), (out.shape[1] - 1, 0), (0, out.shape[0] - 1), (out.shape[1] - 1, out.shape[0] - 1)): cv2.floodFill(out, ff, c, 2)
+    inside = cv2.erode((out != 2).astype(np.uint8), np.ones((7, 7), np.uint8))
+    K = B[inside > 0].reshape(-1, 3); K = np.array([35., 25., 22.])
+    a = np.clip(1 - ((W - B) / (255 - K)).mean(2), 0, 1); t = np.clip((a - .008) / .06, 0, 1); a = a * t * t * (3 - 2 * t)      # let the bands end softly
+    col = np.clip((B - (1 - a[..., None]) * K) / np.maximum(a, 1e-3)[..., None], 0, 255)
+    # the side bands end on the PDF's narrower outline: carry each row out to the die-cut edge
+    H, Wd = a.shape
+    for y in range(H):
+        xs = np.nonzero(inside[y])[0]
+        if len(xs) < 50: a[y] = 0; continue
+        l, r = xs[0], xs[-1]
+        a[y, :l] = a[y, l]; col[y, :l] = col[y, l]; a[y, r + 1:] = a[y, r]; col[y, r + 1:] = col[y, r]
+    return col, a, G
+
+def sheet(ml):                                     # approved lid, tab down, 2048 px = 104 mm
+    im = np.array(Image.open(f'{SRC}/sheet{ml}.jpg').convert('RGB')); k = 9331 / 2576
+    x0, y0, W = int(478 * k), int(150 * k), int(300 * k); c = im[y0:y0 + W, x0:x0 + W]
+    M = cv2.getRotationMatrix2D((511., 561.), -45, 2048 / 104 / PXS); M[0, 2] += 1024 - 511; M[1, 2] += 1024 - 561
+    return cv2.warpAffine(c, M, (2048, 2048), flags=cv2.INTER_LANCZOS4, borderValue=(215, 214, 212))
+
+def register(src, dst, ymax=None):                 # similarity transform src px -> dst px
+    f = cv2.SIFT_create(9000); g = lambda i: cv2.cvtColor(i.astype(np.uint8), cv2.COLOR_RGB2GRAY)
+    s = .5; k1, d1 = f.detectAndCompute(g(cv2.resize(src, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)), None); k2, d2 = f.detectAndCompute(g(dst), None)
+    m = [p for p, q in cv2.BFMatcher().knnMatch(d1, d2, k=2) if p.distance < .75 * q.distance]
+    if ymax: m = [p for p in m if k1[p.queryIdx].pt[1] / s < ymax * src.shape[0]]
+    P = np.float32([[(v + .5) / s - .5 for v in k1[p.queryIdx].pt] for p in m]); Q = np.float32([k2[p.trainIdx].pt for p in m])
+    A, inl = cv2.estimateAffinePartial2D(P, Q, ransacReprojThreshold=2.0)
+    return A, int(inl.sum())
+
+def feats(c): r, g, b = [c[..., i] / 255. for i in range(3)]; return np.stack([np.ones_like(r), r, g, b, r*g, r*b, g*b, r*r, g*g, b*b], -1)
+
+import os
+def cached(ml):
+    f = f'{OUT}/_art{ml}.npz'
+    if not os.path.exists(f): c, a, G = art(ml); np.savez(f, c=c.astype(np.float32), a=a.astype(np.float32), G=G)
+    z = np.load(f); return z['c'].copy(), z['a'].copy(), z['G']
+arts = {ml: cached(ml) for ml in (120, 150, 220)}; S = {ml: sheet(ml) for ml in arts}; A = {}
+for ml, (col, a, G) in arts.items():
+    A[ml], n = register(G, S[ml], .62 if ml == 120 else None)
+    sc = np.hypot(A[ml][0, 0], A[ml][1, 0]) * DPI / 25.4 / (2048 / 104)
+    print(ml, 'inliers', n, 'physical scale vs approved sheet %.4f' % sc)
+# 150: the PDF's barcode digits are a 1-bit bitmap; set the same digits in the vector digit shapes of the 120
+def box(ml, r): k = DPI / 72; x0, y0 = CLIP[ml][0] - 2, CLIP[ml][1] - 2; return [int(round(v)) for v in ((r[0]-x0)*k, (r[1]-y0)*k, (r[2]-x0)*k, (r[3]-y0)*k)]
+def runs(v): return np.nonzero(np.diff(np.r_[0, v.astype(int), 0]))[0].reshape(-1, 2).tolist()
+b1, b2 = box(120, (216.11, 273.77, 258.09, 297.40)), box(150, (527.37, 347.63, 568.55, 371.63))
+src = arts[120][0][b1[1]:b1[3], b1[0]:b1[2]]; dst = arts[150][0][b2[1]:b2[3], b2[0]:b2[2]]
+dark = lambda c: c.max(2) < 128
+inner = lambda q, w: [r for r in q if r[0] > 15 and r[1] < w - 8]
+bars1 = inner(runs(dark(src)[60]), src.shape[1]); bars2 = inner(runs(dark(dst)[60]), dst.shape[1]); print('bars', bars1[0], bars1[-1], bars2[0], bars2[-1]); f = lambda x: bars2[0][0] + (x - bars1[0][0]) * (bars2[-1][1] - bars2[0][0]) / (bars1[-1][1] - bars1[0][0])
+g = [r for r in inner(runs(dark(src[300:344]).any(0)), src.shape[1]) if r[1] - r[0] > 10]; print('digits', g); assert len(g) == 13, g
+glyph = dict(zip('8994588342251', g)); want = '8994588342312'
+rowb = next(y for y in range(200, 340) if dark(dst)[y].sum() < dark(dst)[60].sum() * .97)   # where the bars end
+ink = np.median(dst[60][dark(dst)[60]], 0); dst[rowb - 6:] = 255
+for r in (bars2[0], bars2[1], bars2[-2], bars2[-1], *[r for r in bars2 if abs((r[0] + r[1]) / 2 - (bars2[0][0] + bars2[-1][1]) / 2) < 12]): dst[rowb - 6:rowb + 26, r[0]:r[1]] = ink
+for ch, slot in zip(want, g):
+    q = glyph[ch]; c = int(round(f((slot[0] + slot[1]) / 2))); w2 = q[1] - q[0] + 4; xs = c - w2 // 2; pt = src[298:346, q[0] - 2:q[1] + 2]
+    yy = rowb + 4; dst[yy:yy + 48, xs:xs + w2] = np.minimum(dst[yy:yy + 48, xs:xs + w2], pt)
+# black codes are printed in the dark green ink on the approved sheets
+for ml, (col, a, G) in arts.items():
+    m = (col.max(2) < 90) & (col.max(2) - col.min(2) < 25); col[m] = (0, 106, 75)
+# ink colours: fit designer RGB -> approved sheet RGB on solid, flat areas
+X, Y = [], []
+for ml in (150, 220):
+    col, a, G = arts[ml]
+    c = cv2.warpAffine(col, A[ml], (2048, 2048), flags=cv2.INTER_AREA); al = cv2.warpAffine(a, A[ml], (2048, 2048))
+    ok = cv2.erode((al > .995).astype(np.uint8), np.ones((9, 9))) > 0
+    gx = cv2.morphologyEx(c.astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((7, 7))).max(2); gy = cv2.morphologyEx(S[ml], cv2.MORPH_GRADIENT, np.ones((7, 7))).max(2)
+    ok &= (gx < 22) & (gy < 40); yy, xx = np.mgrid[0:2048, 0:2048]; ok &= np.hypot(xx - 1024, yy - 1024) < 38 * 2048 / 104
+    X.append(c[ok]); Y.append(S[ml][ok].astype(float))
+X, Y = np.concatenate(X), np.concatenate(Y); w = np.where(X.min(1) > 250, .3, 1.)[:, None]
+C, *_ = np.linalg.lstsq(feats(X) * w, Y * w, rcond=None); e = np.abs(feats(X) @ C - Y).mean(); print('colour fit: mean error %.1f / 255 on %d px' % (e, len(X)))
+DG = np.median(np.concatenate([S[ml][(np.abs(S[ml].astype(int) - (0, 102, 68)).max(2) < 14)] for ml in S]), 0); print('dark green ink', DG)
+
+def tex_of(ml):
+    # sheet px (104 mm / 2048, centre 1024) -> texture px (SIZE mm / N, centre shifted OFF mm)
+    k = (104 / 2048) * (N / SIZE); T = np.array([[k, 0, N / 2 - 1024 * k], [0, k, N / 2 - OFF * N / SIZE - 1024 * k], [0, 0, 1]])
+    return T
+def warp(col, a, M):
+    pre = cv2.warpAffine(col * a[..., None], M[:2], (N, N), flags=cv2.INTER_CUBIC); al = cv2.warpAffine(a, M[:2], (N, N), flags=cv2.INTER_CUBIC)
+    al = np.clip(al, 0, 1); return np.clip(pre / np.maximum(al, 1e-3)[..., None], 0, 255), al
+def recolour(c):
+    white = c.min(-1) > 235; dg = np.abs(c - (0, 106, 75)).max(-1) < 14
+    o = np.clip(feats(c) @ C, 0, 255)
+    # teal gradients (leaves, side bands): tint of one ink towards white, kept on that line (no hue drift in the pale end)
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]; teal = (b >= .8 * g) & (b <= 1.12 * g) & (r <= g + 8) & (g > 110)
+    u = np.clip((255 - r) / 255., 0, 1)[..., None]; T = np.clip(feats(np.array([[0., 171., 150.]])) @ C, 0, 255)
+    o = np.where(teal[..., None], 255 * (1 - u) + T * u, o); o[white & ~teal] = 255; o[dg] = DG; return o
+
+res = {}
+for ml, (col, a, G) in arts.items():
+    Tm = tex_of(ml); M = Tm @ np.vstack([A[ml], [0, 0, 1]])
+    res[ml] = list(warp(recolour(col).astype(np.float32), a.astype(np.float32), M))
+# 150, approved Dec 2026: + SNI 3553:2023 QR (same ABR code as on the 220), - the old "SNI 3553:2015" line
+def px(x, y): return Tm @ np.array([x, y, 1.])     # sheet px -> texture px
+q0 = 220; col, a, G = arts[220]; Ainv = cv2.invertAffineTransform(A[220])
+def box220(x0, y0, x1, y1):
+    p = Ainv @ np.array([[x0, x1], [y0, y1], [1, 1]]); return [int(round(v)) for v in (p[0, 0], p[1, 0], p[0, 1], p[1, 1])]
+bx = box220(1049, 1310, 1172, 1443); xq = box(220, (427.2, 319.95, 428, 321))   # the label is wider than the code; the next code is masked
+patchG = G[bx[1]:bx[3], bx[0]:bx[2]].copy(); patchA = a[bx[1]:bx[3], bx[0]:bx[2]].copy()
+patchA[xq[1] - bx[1]:, xq[0] - bx[0]:] = 0; patchG[xq[1] - bx[1]:, xq[0] - bx[0]:] = 181; patchA[patchA < .15] = 0; patchA[:max(0, box(220, (420, 316.55, 421, 317))[1] - bx[1])] = 0; region = S[150][1270:1450, 610:770]
+up = cv2.resize(region, None, fx=4, fy=4, interpolation=cv2.INTER_CUBIC)
+Aq, nq = register(patchG, up); sq = np.hypot(Aq[0, 0], Aq[1, 0]); print('SNI QR 220 -> 150: inliers', nq, 'scale %.3f' % (sq / 4 / np.hypot(A[220][0, 0], A[220][1, 0])))
+Aq3 = np.array([[.25, 0, 610 - .375], [0, .25, 1270 - .375], [0, 0, 1]]) @ np.vstack([Aq, [0, 0, 1]])
+chk = cv2.warpAffine(patchG, Aq3[:2], (2048, 2048), flags=cv2.INTER_AREA)[1270:1450, 610:770]; v = chk.max(2) > 0
+print('SNI QR correlation with the approved 150 sheet: %.3f' % np.corrcoef(chk[v].mean(1), region[v].mean(1))[0, 1])
+pc, pa = warp(recolour(col)[bx[1]:bx[3], bx[0]:bx[2]].astype(np.float32), patchA.astype(np.float32), Tm @ Aq3)
+c150, a150 = res[150]
+o0, o1 = px(972, 1580), px(1172, 1622); a150[int(o0[1]):int(o1[1]), int(o0[0]):int(o1[0])] = 0
+na = pa + a150 * (1 - pa); c150 = (pc * pa[..., None] + c150 * (a150 * (1 - pa))[..., None]) / np.maximum(na, 1e-3)[..., None]; res[150] = [c150, na]
+
+# die-cut outline; composition centred on the cup (the die layout has it ~2.6 mm towards the tab)
+g = (np.arange(N) + .5) / N * SIZE - SIZE / 2; Xm, Ym = np.meshgrid(g, g + OFF); Rc, rc = 39.25, 15.
+U, V = (Xm + Ym) / np.sqrt(2), (Ym - Xm) / np.sqrt(2)
+dq = np.hypot(np.maximum(U - (Rc - rc), 0), np.maximum(V - (Rc - rc), 0)) - rc
+sd = np.minimum(np.hypot(Xm, Ym) - Rc, np.where((U >= 0) & (V >= 0), dq, 1e9)); shape = np.clip(.5 - sd / (SIZE / N), 0, 1)
+for ml, (c, a) in res.items():
+    m = (a > .9) & (np.abs(Xm) < 26); ys = np.nonzero(m.sum(1) > 6)[0]; cy = Ym[(ys[0] + ys[-1]) // 2, 0]
+    print(ml, 'composition centre %.2f mm towards the tab -> 0' % cy)
+    Ms = np.float32([[1, 0, 0], [0, 1, -cy * N / SIZE]])
+    a2 = np.clip(cv2.warpAffine(a.astype(np.float32), Ms, (N, N), flags=cv2.INTER_CUBIC), 0, 1); c2 = cv2.warpAffine(c.astype(np.float32), Ms, (N, N), flags=cv2.INTER_LINEAR)
+    al = a2 * shape; o = np.dstack([np.clip(c2, 0, 255), al * 255]).round().astype(np.uint8)
+    # bleed the ink colour into the transparent pixels, so filtering does not darken the edges
+    k0 = al < .02; near = cv2.dilate(np.where(k0[..., None], 0, o[..., :3]).astype(np.uint8), np.ones((9, 9), np.uint8)); o[k0, :3] = near[k0]
+    Image.fromarray(o, 'RGBA').save(f'{OUT}/lid_{ml}.png', optimize=True)
