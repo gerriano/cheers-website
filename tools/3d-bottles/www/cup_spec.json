@@ -55,17 +55,24 @@
    "r_out": 36.5,
    "t": 0.6
   },
-  "fill_y": 44.08,
+  "fill_y": 44.21,
   "mould": {
    "type": "flutes",
    "n": 18,
-   "depth": 1.0,
+   "depth": 1.15,
    "y": [
     4.2,
     38.6
    ],
    "arch": true
   },
+  "base": {
+   "foot": 0.16,
+   "step": 0.9,
+   "dome": 0.5,
+   "groove_u": 0.58
+  },
+  "lug": null,
   "lid": {
    "tex": "lid_120.png",
    "size": 104.0,
@@ -126,7 +133,7 @@
    "r_out": 36.5,
    "t": 0.6
   },
-  "fill_y": 55.48,
+  "fill_y": 56.03,
   "mould": {
    "type": "panels",
    "n": 14,
@@ -137,6 +144,13 @@
    ],
    "arch": true
   },
+  "base": {
+   "foot": 0.15,
+   "step": 1.4,
+   "dome": 0.7,
+   "groove_u": 0.58
+  },
+  "lug": null,
   "lid": {
    "tex": "lid_150.png",
    "size": 104.0,
@@ -201,7 +215,7 @@
    "r_out": 36.5,
    "t": 0.6
   },
-  "fill_y": 93.26,
+  "fill_y": 93.62,
   "mould": {
    "type": "helix",
    "n": 56,
@@ -211,6 +225,19 @@
     85.0
    ],
    "angle_deg": 38
+  },
+  "base": {
+   "foot": 0.17,
+   "step": 1.6,
+   "dome": 0.6,
+   "groove_u": 0.62
+  },
+  "lug": {
+   "phi": 1.2,
+   "y": 3.4,
+   "w": 4.4,
+   "h": 2.6,
+   "d": 0.8
   },
   "lid": {
    "tex": "lid_220.png",

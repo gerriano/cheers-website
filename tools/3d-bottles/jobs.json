@@ -478,5 +478,22 @@
 "margin": 1.12,
 "elev": 18
 }
+},
+{
+"type": "render",
+"ids": [
+"cup-120",
+"cup-150",
+"cup-220"
+],
+"w": 2400,
+"h": 1100,
+"out": "out/raw/bottom-detail-cups",
+"opts": {
+"yaw": -0.4,
+"elev": -50,
+"gap": 22,
+"margin": 1.25
+}
 }
 ]

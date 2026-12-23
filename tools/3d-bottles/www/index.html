@@ -681,12 +681,24 @@ async function buildCup(id, { forRender = false } = {}) {
                   [35.6, H], [34.3, H], [F.r_in, H]];
   const rows = [...wallProf, ...flange];
   const ys = rows.map(p => p[1]);
-  const mod = cupMould(S);
+  const mod0 = cupMould(S), G = S.lug;
+  // stacking lug: one small oval boss on the plain band above the heel (220)
+  const mod = G ? (y, phi, r0) => { const r = mod0(y, phi, r0);
+      const dx = wrapA(phi - G.phi) * r0, dy = y - G.y;
+      return r + G.d * Math.exp(-((dx / (G.w / 2)) ** 4) - ((dy / (G.h / 2)) ** 4)); } : mod0;
   const seg = helix ? (forRender ? 672 : 448) : S.mould.n * (forRender ? 20 : 14);
   const rfn = (y, phi, i) => (i < nW ? mod(y, phi, rows[i][0]) : rows[i][0]);
   const side = revolve({ ys, rfn, seg });
-  const Rb = wallProf[0][0], dome = 1.1, NU = forRender ? 48 : 32;
-  const base = polarGrid(NU, seg, (u, phi) => [u * mod(0, phi, Rb), dome * Math.pow(1 - u * u, 2) * sstep(1, 0.6, u)]);
+  // bottom, from the bottom views in the videos: a standing foot ring at the edge, a step up into a raised
+  // inner panel (seen as a recess from below), a concentric groove and a shallow dome in the middle
+  const B = S.base, Rb = wallProf[0][0], NU = forRender ? 96 : 56, u0 = 1 - B.foot;
+  const bH = (u) => {
+    const st = B.step * sstep(u0 + 0.06, u0, u);
+    const dm = B.dome * Math.pow(Math.max(0, 1 - (u / u0) ** 2), 2);
+    const gr = -0.35 * Math.exp(-(((u - B.groove_u) / 0.018) ** 2));      // groove ring
+    return st + dm + gr * (u < u0 ? 1 : 0);
+  };
+  const base = polarGrid(NU, seg, (u, phi) => [u * mod(0, phi, Rb), bH(u)]);
   const shellAll = mergeGeometries([base, side]);
   const shell = new THREE.Mesh(shellAll, M.shell); shell.name = 'bottle'; shell.renderOrder = 3;
   root.add(shell);
@@ -700,7 +712,7 @@ async function buildCup(id, { forRender = false } = {}) {
   const wside = revolve({ ys: wys, seg, rfn: (y, phi, i) => i < wrows.length ? Math.max(0.5, mod(y, phi, wrows[i][0]) - wall)
                                                      : i === wrows.length ? Math.max(0.5, mod(y, phi, rTop) - wall) : 0 });
   const wfloor = polarGrid(NU, seg, (u, phi) => [u * Math.max(0.5, mod(wy0, phi, wrows[0][0]) - wall),
-                                                  wy0 + dome * Math.pow(1 - u * u, 2) * sstep(1, 0.6, u)]);
+                                                  Math.max(wy0, bH(u) + wall)]);
   const water = new THREE.Mesh(mergeGeometries([wfloor, wside]), M.water); water.name = 'water';
   root.add(water);
 

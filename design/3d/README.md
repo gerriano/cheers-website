@@ -96,9 +96,9 @@ There are no technical drawings for the cups. Each cup is built from four source
 
 | id | height | Ø bottom | Ø top (flange) | brimful (model) | water level | mould detail |
 |---|---|---|---|---|---|---|
-| cup-120 | 45 mm | 50 mm | 73 mm | ~121 ml | 44.1 mm (0.9 mm below the lid) | 18 convex vertical flutes with round tops |
-| cup-150 | 58 mm | 52 mm | 73 mm | ~156 ml | 55.5 mm | smooth upper wall; 14 round-top panels on the lower third |
-| cup-220 | 95 mm | 42 mm | 73 mm | ~224 ml | 93.3 mm | 56 fine raised helical ribs (~38°), running down to the right on the near side |
+| cup-120 | 45 mm | 50 mm | 73 mm | ~121 ml | 44.2 mm (0.8 mm below the lid) | 18 convex vertical flutes with round tops |
+| cup-150 | 58 mm | 52 mm | 73 mm | ~155 ml | 56.0 mm | smooth upper wall; 14 round-top panels on the lower third |
+| cup-220 | 95 mm | 42 mm | 73 mm | ~223 ml | 93.6 mm | 56 fine raised helical ribs (~38°), running down to the right on the near side; a small oval stacking lug on the plain band above the heel |
 
 - **Lid.** The artwork is cut from the approval sheets (row A, lid 2):
   - The die lines are removed.
@@ -107,8 +107,14 @@ There are no technical drawings for the cups. Each cup is built from four source
   - The lid is reverse-printed under clear PET (`lid`, plus a clear `lid_film` mesh). It is flat over the opening and bends down ~17° beyond the flange.
 - **Resolution.** The sheets are ~11.8 px/mm JPGs, upscaled to a 2048 px texture (104 mm square). The small legal text is soft close up.
   The 120 lid also exists as a vector PDF ("Cuplid_Natural Baru_120ml_2025_Final Cetak"). Vector files for 150 and 220 would make all three sharp.
-- **Approximate.** Flute, panel and rib depths, the heel radius and the shallow dome in the bottom are estimates from the videos.
-  The production code ink and the moulded marks on the bottom are not modelled.
+- **Bottom.** Taken from the bottom views in the videos:
+  - a standing foot ring at the edge (15–17 % of the radius);
+  - a step up into a raised inner panel (0.9 mm on the 120, 1.4–1.6 mm on the 150 and 220), which reads as a recess from below;
+  - a concentric groove and a shallow dome in the middle.
+
+  The render `bottom-detail-cups` shows it.
+- **Approximate.** Flute, panel and rib depths, the heel radius and the bottom step heights are estimates from the videos.
+  The production code ink and the embossed text on the bottom (220) are not modelled.
 - **Tight sizes.** With 45 × Ø50 × Ø73 mm, a straight-walled 120 ml cup holds less than 120 ml. The model only reaches ~121 ml brimful with slightly convex flutes and a nearly straight upper wall.
   If the real cup has more headspace, one of the measured sizes is probably about 1 mm off. A tape measurement of the 120 ml cup would settle it.
 
@@ -117,7 +123,7 @@ There are no technical drawings for the cups. Each cup is built from four source
 | Path | What | Use |
 |---|---|---|
 | `public/3d/models/*.glb` | glTF 2.0 with Draco geometry and WebP textures, 0.3–1.1 MB each (no mesh simplification, see Rebuilding) | Real-time 3D on the site (three.js / `<model-viewer>`) |
-| `public/3d/renders/*.webp` | Transparent renders (front, ~18° angle, the glass back, lineups, and a bottom detail view; cups: front, 32° angle, top view of the lid, lineup) | Images on the site |
+| `public/3d/renders/*.webp` | Transparent renders (front, ~18° angle, the glass back, lineups, and a bottom detail view; cups: front, 32° angle, top view of the lid, lineup, bottom detail) | Images on the site |
 | `public/3d/viewer.html` | Preview page (`/3d/viewer.html`) with camera angles and PNG export (see below) | Checking the models in a browser, quick mockup images |
 | `design/3d/renders/png/*.png` | Lossless transparent masters, 1200×1800 (lineups 2400/3200 wide) | Design work and print |
 | `design/3d/renders/studio/*.jpg` | The same renders on a light studio background with a soft shadow | Quick previews and slides |
