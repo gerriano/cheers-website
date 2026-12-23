@@ -677,8 +677,10 @@ async function buildCup(id, { forRender = false } = {}) {
   const step = helix ? (forRender ? 0.22 : 0.45) : (forRender ? 0.25 : 0.4);
   const wallProf = resample(S.profile, step);
   const nW = wallProf.length;
-  const flange = [[34.6, H - F.t], [36.0, H - F.t], [36.42, H - F.t + 0.12], [36.5, H - 0.3], [36.38, H - 0.06],
-                  [35.6, H], [34.3, H], [F.r_in, H]];
+  // sealing lip (flange) from the QC standard: inner = opening, outer = Ø73.5, thickness 0.55-0.65 mm
+  const Ro = F.r_out, Ri = F.r_in, top = wallProf[nW - 1][0];
+  const flange = [[top + 1.0, H - F.t], [Ro - 0.45, H - F.t], [Ro - 0.08, H - F.t + 0.1], [Ro, H - F.t / 2], [Ro - 0.1, H - 0.05],
+                  [Ro - 0.8, H], [Ri + 0.8, H], [Ri, H]];
   const rows = [...wallProf, ...flange];
   const ys = rows.map(p => p[1]);
   const mod0 = cupMould(S), G = S.lug;
@@ -718,17 +720,22 @@ async function buildCup(id, { forRender = false } = {}) {
 
   // lid: printed film (reverse print under clear PET), sealed on the flange; the overhang bends down over the rim
   const L = S.lid, Sz = L.size;
-  const droop = (rr) => { const e = rr - (F.r_out - 0.3); return e <= 0 ? 0 : -(e < 1.5 ? e * e / 3 * 0.3 : (e - 0.75) * 0.3); };   // ~17 deg bend over the rim
+  // beyond the lip the film is folded down around it (as on the real cups): the overhang and the pull tab hang
+  // down along the rim instead of standing out as a brim, so from above the lid is hardly wider than the cup
+  const fold = (R) => { const e = R - (Ro + 0.1); if (e <= 0) return [R, H + 0.05];
+    const k = Math.min(e, 0.8), b = Math.max(0, e - 0.8);           // short round-over, then the hanging skirt
+    return [Ro + 0.1 + k * 0.55 + b * 0.28, H + 0.05 - k * 0.7 - b * 0.93]; };
   // polar mesh that ends exactly on the die-cut outline (clean edge also where no alpha map is used, e.g. in the GLB)
-  const NT = forRender ? 360 : 256, NR = forRender ? 90 : 60;
+  const NT = forRender ? 360 : 256, NR = forRender ? 110 : 72;
   const edgeR = (th) => { const dx = Math.sin(th), dz = Math.cos(th); let lo = 0, hi = 60;
     for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (lidSD(L, m * dx, m * dz) < 0) lo = m; else hi = m; } return lo; };
   const pos = [], uv = [], idx = [];
   for (let i = 0; i <= NR; i++) {
-    const t = i / NR, f = 1 - Math.pow(1 - t, 1.6);        // denser rings towards the edge, where it bends
+    const t = i / NR, f = 1 - Math.pow(1 - t, 2.2);        // denser rings towards the edge, where it folds
     for (let j = 0; j <= NT; j++) {
       const th = 2 * Math.PI * j / NT, R = edgeR(th) * f, x = R * Math.sin(th), z = R * Math.cos(th);
-      pos.push(x * MM, (H + 0.05 + droop(R)) * MM, z * MM); uv.push(x / Sz + 0.5, 0.5 - z / Sz);
+      const [rf, yf] = fold(R);
+      pos.push(rf * Math.sin(th) * MM, yf * MM, rf * Math.cos(th) * MM); uv.push(x / Sz + 0.5, 0.5 - z / Sz);
     }
   }
   const C = NT + 1;

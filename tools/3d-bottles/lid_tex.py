@@ -64,6 +64,25 @@ a = np.where(a < 0.6, np.minimum(a, a_s * 1.15), a)   # calm the JPEG noise in f
 col = G + (f - G) / np.maximum(a, 1e-3)[..., None]
 col[a >= 0.999] = f[a >= 0.999]
 col = np.clip(col, 0, 255)
+# centre the composition on the cup (the die layout places it ~3.4 mm towards the pull tab): bounding box of the solid
+# print inside the seal ring (wordmark, leaves, texts, codes; not the side bands that run out to the cut line)
+pxmm = N / S
+yy2, xx2 = np.mgrid[0:N, 0:N]
+rr2 = np.hypot(xx2 - N / 2, yy2 - N / 2) / pxmm
+solid = (a > 0.9) & (rr2 < 36.0)
+ys_, xs_ = np.nonzero(solid)
+# ignore the small supplier code near the tab: keep rows that hold a real share of the print
+rows = np.bincount(ys_, minlength=N); keep = rows > 6
+ys_ = ys_[keep[ys_]]; xs_ = xs_[keep[ys_]] if False else np.nonzero(solid & keep[:, None])[1]
+cyb = (np.nonzero(keep)[0].min() + np.nonzero(keep)[0].max()) / 2
+cols_ = np.bincount(xs_, minlength=N); keepc = np.nonzero(cols_ > 6)[0]
+cxb = (keepc.min() + keepc.max()) / 2
+dx, dy = N / 2 - cxb, N / 2 - cyb
+print('composition centre offset (mm): dx %.2f dy %.2f' % (-dx / pxmm, -dy / pxmm))
+Mt = np.float32([[1, 0, dx], [0, 1, dy]])
+col = cv2.warpAffine(col.astype(np.float32), Mt, (N, N), flags=cv2.INTER_LANCZOS4, borderValue=(0, 0, 0)).astype(np.float64)
+a = cv2.warpAffine(a.astype(np.float32), Mt, (N, N), flags=cv2.INTER_LINEAR, borderValue=0).astype(np.float64)
+col = np.clip(col, 0, 255); a = np.clip(a, 0, 1)
 # cut shape: circle R39.25 union the bottom quadrant rounded to a tab (corner radius 15) -> tip at 49.3 mm
 px = (np.arange(N) + 0.5) / N * S - S / 2
 X, Y = np.meshgrid(px, px)           # Y down (image), tab now points to +Y

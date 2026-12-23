@@ -25,11 +25,12 @@ See `design/3d/README.md` for the outputs and the steps to rebuild them.
   It prints each cup's brimful volume and the water level that gives the nominal volume. Run it as `python3 cup_spec.py www/cup_spec.json`.
 - `lid_tex.py`: builds `www/lid_<ml>.png` from a Supernova lid approval sheet (a 9331 × 4311 JPG; not in this repo).
   It cuts lid 2 of row A, removes the die lines, keys the grey transparent swatch out to clear film, and turns the lid so the wordmark is level.
+  It also centres the composition on the cup: the die layout places it ~2.6 mm towards the pull tab.
   Run it as `python3 -I lid_tex.py <sheet.jpg> www/lid_120.png`.
 - In `www/index.html`, `buildCup` builds the cups:
   - the revolved wall with flutes, panels or helical ribs (`cupMould`), the flange and the domed bottom;
   - the water;
-  - a polar lid mesh that ends on the die-cut outline (`lidSD`).
+  - a polar lid mesh that ends on the die-cut outline (`lidSD`); the film beyond the lip folds down around it (`fold`).
 - `run.cjs`: runs `jobs.json` in headless Chromium.
 - `matte.py`: recovers alpha from the black and white renders.
 - `legacy/`: the v1 scripts that traced the agency renders. They are kept for reference only.

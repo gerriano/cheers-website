@@ -84,39 +84,41 @@ The back carries the white ACL print from the 2026 artwork sheet (logo, *Air Min
 ## Cups (120, 150, 220 ml)
 
 There are no technical drawings for the cups. Each cup is built from four sources:
-- **Sizes table (Dec 2026)**: height, bottom diameter, and top diameter 73 mm.
+- **QC standard "Standar Spesifikasi Gelas Cup"** (PT Atlantic Biruraya, rev 0, valid from 4 Apr 2023; mailed on 30 Apr 2024): inner (opening) diameter 64.5–65 mm, outer diameter 73.5 ± 0.5 mm, lip thickness 0.55 mm (0.65 mm on the 220), minimum volume = nominal.
+  So the sealing lip is ~4.4 mm wide (Ø64.5–65 → Ø73.5). The "Ø top 73" in the sizes table is this outer diameter.
+- **Sizes table (Dec 2026)**: height and bottom diameter. Both are within the QC tolerances for height (45–46, 58 ± 0.8, 95–96 mm).
 - **Supernova lid approval sheets**:
   - lid 120: D8285-01, Aug 2025
   - lid 220: D7362-03, Nov 2026
   - lid 150: D8013-02, Dec 2026
 
-  The sheets give the seal ring (Ø66–73 mm, so the cup opening is Ø66 and the flange Ø73), the die-cut lid (Ø78.5 mm with a pull tab reaching 49.3 mm from the centre) and the artwork.
-- **Reference videos** (Drive folder "referensi kemasan cup"): the wall shape and the mould detail.
-- **Volume check**: the profiles hold just over the nominal volume. Water is filled to the level that gives exactly the nominal volume.
+  The sheets give the die-cut lid (Ø78.5 mm with a pull tab reaching 49.3 mm from the centre) and the artwork. Lid width is confirmed by the QC "Standar Spesifikasi Lid Cup (8 line)": roll width 720–724 mm, 8 lids across.
+- **Reference videos** (Drive folder "referensi kemasan cup"): the wall shape, the mould detail and the bottom.
 
-| id | height | Ø bottom | Ø top (flange) | brimful (model) | water level | mould detail |
+| id | height | Ø bottom | Ø inside / outside (lip) | brimful (model) | water level | mould detail |
 |---|---|---|---|---|---|---|
-| cup-120 | 45 mm | 50 mm | 73 mm | ~121 ml | 44.2 mm (0.8 mm below the lid) | 18 convex vertical flutes with round tops |
-| cup-150 | 58 mm | 52 mm | 73 mm | ~155 ml | 56.0 mm | smooth upper wall; 14 round-top panels on the lower third |
-| cup-220 | 95 mm | 42 mm | 73 mm | ~223 ml | 93.6 mm | 56 fine raised helical ribs (~38°), running down to the right on the near side; a small oval stacking lug on the plain band above the heel |
+| cup-120 | 45 mm | 50 mm | 64.5 / 73.5 mm | ~124 ml | 43.2 mm | 18 convex vertical flutes with round tops |
+| cup-150 | 58 mm | 52 mm | 64.5 / 73.5 mm | ~156 ml | 55.7 mm | smooth upper wall; 14 round-top panels on the lower third |
+| cup-220 | 95 mm | 42 mm | 65.0 / 73.5 mm | ~223 ml | 93.4 mm | 56 fine raised helical ribs (~38°), running down to the right on the near side; a small oval stacking lug on the plain band above the heel |
 
 - **Lid.** The artwork is cut from the approval sheets (row A, lid 2):
   - The die lines are removed.
   - The sheets' grey "transparent" swatch is keyed out: unprinted film is clear, and the gradients fade into clear film. The white ink (wordmark, barcode panel) stays opaque.
-  - The lid is turned 45° so the wordmark reads level from the front. The pull tab then points to the front, as on the die layout.
-  - The lid is reverse-printed under clear PET (`lid`, plus a clear `lid_film` mesh). It is flat over the opening and bends down ~17° beyond the flange.
-- **Resolution.** The sheets are ~11.8 px/mm JPGs, upscaled to a 2048 px texture (104 mm square). The small legal text is soft close up.
-  The 120 lid also exists as a vector PDF ("Cuplid_Natural Baru_120ml_2025_Final Cetak"). Vector files for 150 and 220 would make all three sharp.
+  - The lid is turned 45° so the wordmark reads level from the front. The pull tab then points to the front.
+- **Centring (deviation from the print).** On the die layout the composition (top text to bottom text) sits ~2.6 mm off the lid centre, towards the pull tab.
+  The model moves it onto the cup axis, so the design is centred on the cup.
+- **Fold.** The lid is flat over the opening and the sealing lip (up to Ø73.5). The rest of the film (the 2.5 mm overhang to Ø78.5, and the pull tab) is folded down around the lip, as on the real cups.
+  From above the lid is hardly wider than the cup, and the outer edge of the print wraps over the rim.
 - **Bottom.** Taken from the bottom views in the videos:
-  - a standing foot ring at the edge (15–17 % of the radius);
-  - a step up into a raised inner panel (0.9 mm on the 120, 1.4–1.6 mm on the 150 and 220), which reads as a recess from below;
+  - a standing foot ring at the edge;
+  - a step up into a raised inner panel, which reads as a recess from below;
   - a concentric groove and a shallow dome in the middle.
 
   The render `bottom-detail-cups` shows it.
+- **Resolution.** The sheets are ~11.8 px/mm JPGs, upscaled to a 2048 px texture (104 mm square). The small legal text is soft close up.
 - **Approximate.** Flute, panel and rib depths, the heel radius and the bottom step heights are estimates from the videos.
+  The wall is slightly convex. The QC inner diameters with the table's bottom diameters only reach the minimum volume that way.
   The production code ink and the embossed text on the bottom (220) are not modelled.
-- **Tight sizes.** With 45 × Ø50 × Ø73 mm, a straight-walled 120 ml cup holds less than 120 ml. The model only reaches ~121 ml brimful with slightly convex flutes and a nearly straight upper wall.
-  If the real cup has more headspace, one of the measured sizes is probably about 1 mm off. A tape measurement of the 120 ml cup would settle it.
 
 ## Files
 
