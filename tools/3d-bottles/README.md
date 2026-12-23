@@ -21,6 +21,15 @@ See `design/3d/README.md` for the outputs and the steps to rebuild them.
   - `www/emblem_glass_tint.png`: the K10 overlay for the debossed logo, opacity 5–10 % by depth (from `www/emblem_glass_height.png`).
   - `www/base_glass_normal.png`: the normal map of the bottom marks (stipple ring, mould code, maker's mark).
   Run it as `python3 -I glass_tex.py <artwork.jpg> www/emblem_glass_height.png www`.
+- `cup_spec.py`: writes `www/cup_spec.json`, the cup profiles from the measured sizes, with the mould detail and the lid outline.
+  It prints each cup's brimful volume and the water level that gives the nominal volume. Run it as `python3 cup_spec.py www/cup_spec.json`.
+- `lid_tex.py`: builds `www/lid_<ml>.png` from a Supernova lid approval sheet (a 9331 × 4311 JPG; not in this repo).
+  It cuts lid 2 of row A, removes the die lines, keys the grey transparent swatch out to clear film, and turns the lid so the wordmark is level.
+  Run it as `python3 -I lid_tex.py <sheet.jpg> www/lid_120.png`.
+- In `www/index.html`, `buildCup` builds the cups:
+  - the revolved wall with flutes, panels or helical ribs (`cupMould`), the flange and the domed bottom;
+  - the water;
+  - a polar lid mesh that ends on the die-cut outline (`lidSD`).
 - `run.cjs`: runs `jobs.json` in headless Chromium.
 - `matte.py`: recovers alpha from the black and white renders.
 - `legacy/`: the v1 scripts that traced the agency renders. They are kept for reference only.

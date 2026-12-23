@@ -1,6 +1,6 @@
-# Cheers — 3D bottle assets
+# Cheers — 3D bottle and cup assets
 
-Nine bottles, built to real-world scale (1 unit = 1 m, base at y = 0, logo facing +Z).
+Nine bottles and three cups, built to real-world scale (1 unit = 1 m, base at y = 0, logo facing +Z).
 
 ## v2 — rebuilt from the technical drawings
 
@@ -81,12 +81,43 @@ The back carries the white ACL print from the 2026 artwork sheet (logo, *Air Min
 - The QR code and the BPOM number are the placeholders that are on the artwork, not the real codes.
 
 
+## Cups (120, 150, 220 ml)
+
+There are no technical drawings for the cups. Each cup is built from four sources:
+- **Sizes table (Dec 2026)**: height, bottom diameter, and top diameter 73 mm.
+- **Supernova lid approval sheets**:
+  - lid 120: D8285-01, Aug 2025
+  - lid 220: D7362-03, Nov 2026
+  - lid 150: D8013-02, Dec 2026
+
+  The sheets give the seal ring (Ø66–73 mm, so the cup opening is Ø66 and the flange Ø73), the die-cut lid (Ø78.5 mm with a pull tab reaching 49.3 mm from the centre) and the artwork.
+- **Reference videos** (Drive folder "referensi kemasan cup"): the wall shape and the mould detail.
+- **Volume check**: the profiles hold just over the nominal volume. Water is filled to the level that gives exactly the nominal volume.
+
+| id | height | Ø bottom | Ø top (flange) | brimful (model) | water level | mould detail |
+|---|---|---|---|---|---|---|
+| cup-120 | 45 mm | 50 mm | 73 mm | ~121 ml | 44.1 mm (0.9 mm below the lid) | 18 convex vertical flutes with round tops |
+| cup-150 | 58 mm | 52 mm | 73 mm | ~156 ml | 55.5 mm | smooth upper wall; 14 round-top panels on the lower third |
+| cup-220 | 95 mm | 42 mm | 73 mm | ~224 ml | 93.3 mm | 56 fine raised helical ribs (~38°), running down to the right on the near side |
+
+- **Lid.** The artwork is cut from the approval sheets (row A, lid 2):
+  - The die lines are removed.
+  - The sheets' grey "transparent" swatch is keyed out: unprinted film is clear, and the gradients fade into clear film. The white ink (wordmark, barcode panel) stays opaque.
+  - The lid is turned 45° so the wordmark reads level from the front. The pull tab then points to the front, as on the die layout.
+  - The lid is reverse-printed under clear PET (`lid`, plus a clear `lid_film` mesh). It is flat over the opening and bends down ~17° beyond the flange.
+- **Resolution.** The sheets are ~11.8 px/mm JPGs, upscaled to a 2048 px texture (104 mm square). The small legal text is soft close up.
+  The 120 lid also exists as a vector PDF ("Cuplid_Natural Baru_120ml_2025_Final Cetak"). Vector files for 150 and 220 would make all three sharp.
+- **Approximate.** Flute, panel and rib depths, the heel radius and the shallow dome in the bottom are estimates from the videos.
+  The production code ink and the moulded marks on the bottom are not modelled.
+- **Tight sizes.** With 45 × Ø50 × Ø73 mm, a straight-walled 120 ml cup holds less than 120 ml. The model only reaches ~121 ml brimful with slightly convex flutes and a nearly straight upper wall.
+  If the real cup has more headspace, one of the measured sizes is probably about 1 mm off. A tape measurement of the 120 ml cup would settle it.
+
 ## Files
 
 | Path | What | Use |
 |---|---|---|
 | `public/3d/models/*.glb` | glTF 2.0 with Draco geometry and WebP textures, 0.3–1.1 MB each (no mesh simplification, see Rebuilding) | Real-time 3D on the site (three.js / `<model-viewer>`) |
-| `public/3d/renders/*.webp` | Transparent renders (front, ~18° angle, the glass back, lineups, and a bottom detail view) | Images on the site |
+| `public/3d/renders/*.webp` | Transparent renders (front, ~18° angle, the glass back, lineups, and a bottom detail view; cups: front, 32° angle, top view of the lid, lineup) | Images on the site |
 | `public/3d/viewer.html` | Preview page (`/3d/viewer.html`) with camera angles and PNG export (see below) | Checking the models in a browser, quick mockup images |
 | `design/3d/renders/png/*.png` | Lossless transparent masters, 1200×1800 (lineups 2400/3200 wide) | Design work and print |
 | `design/3d/renders/studio/*.jpg` | The same renders on a light studio background with a soft shadow | Quick previews and slides |
@@ -100,6 +131,8 @@ Each GLB contains these meshes:
 - `label` (PET only).
 - `neck_ring`.
 - `frosted_panel_front` and `frosted_panel_back` (natural only).
+
+Cup GLBs contain `bottle` (the PP cup with its flange), `water`, `lid` (the printed lid, alpha from the artwork) and `lid_film` (the clear film).
 
 ## Loading a GLB with three.js
 

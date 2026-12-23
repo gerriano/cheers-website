@@ -10,6 +10,7 @@ import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometr
 
 const MM = 0.001;
 const SPEC = await (await fetch('spec.json')).json();
+Object.assign(SPEC, await (await fetch('cup_spec.json')).json());
 const loader = new THREE.TextureLoader();
 const texCache = {};
 function tex(name, srgb = true) {
@@ -634,6 +635,112 @@ async function buildBottle(id, { forRender = false, seg = 128 } = {}) {
   return root;
 }
 
+// ---------- cups (thermoformed PP, heat-sealed printed lid) ----------
+// Profile and sizes: spec.json (tools/cup_spec.py). Mould detail from the reference videos:
+// 120 ml: convex vertical flutes with round tops; 150 ml: short round-top panels on the lower third;
+// 220 ml: fine raised helical ribs over the wall.
+function cupMould(S) {
+  const M = S.mould, n = M.n, d = M.depth, [ya, yb] = M.y;
+  if (M.type === 'helix') {
+    const k = Math.tan(M.angle_deg * Math.PI / 180) / 27.0;   // phase advance per mm of height (constant pitch)
+    return (y, phi, r0) => {
+      if (y < ya - 1 || y > yb + 1) return r0;
+      const m = sstep(ya - 1, ya + 1.5, y) * (1 - sstep(yb - 1.5, yb + 1, y));
+      const c = 0.5 + 0.5 * Math.cos(n * (phi + k * y));
+      return r0 + d * m * Math.pow(c, 2.2);   // ribs run down to the right on the near side, as on the real cup
+    };
+  }
+  return (y, phi, r0) => {           // convex lobes between sharp grooves, round tops
+    if (y < ya - 1 || y > yb + 1) return r0;
+    const t = phi * n / (2 * Math.PI), s = (t - Math.floor(t)) * 2 - 1;   // -1 .. 1 across a lobe
+    const lobe = Math.sqrt(Math.max(0, 1 - s * s));
+    const half = Math.PI * r0 / n;                                         // lobe half width (mm)
+    const yTop = M.arch ? yb - half * (1 - lobe) : yb;
+    const m = sstep(ya, ya + 1.5, y) * (1 - sstep(yTop - 1.6, yTop, y));
+    return r0 + d * lobe * m;
+  };
+}
+function lidSD(L, x, z) {           // signed distance to the die-cut outline; tab points to +z (front)
+  const Rc = L.r_cut, rc = L.tab_r;
+  const circ = Math.hypot(x, z) - Rc;
+  const U = (x + z) / Math.SQRT2, V = (z - x) / Math.SQRT2;
+  if (U < 0 || V < 0) return circ;
+  const q = Math.hypot(Math.max(U - (Rc - rc), 0), Math.max(V - (Rc - rc), 0)) - rc;
+  return Math.min(circ, q);
+}
+async function buildCup(id, { forRender = false } = {}) {
+  const S = SPEC[id], H = S.height, F = S.flange;
+  const root = new THREE.Group(); root.name = id;
+  const M = makeMaterials('cup', forRender);
+  M.shell.ior = 1.49;                                    // PP
+  const helix = S.mould.type === 'helix';
+  const step = helix ? (forRender ? 0.22 : 0.45) : (forRender ? 0.25 : 0.4);
+  const wallProf = resample(S.profile, step);
+  const nW = wallProf.length;
+  const flange = [[34.6, H - F.t], [36.0, H - F.t], [36.42, H - F.t + 0.12], [36.5, H - 0.3], [36.38, H - 0.06],
+                  [35.6, H], [34.3, H], [F.r_in, H]];
+  const rows = [...wallProf, ...flange];
+  const ys = rows.map(p => p[1]);
+  const mod = cupMould(S);
+  const seg = helix ? (forRender ? 672 : 448) : S.mould.n * (forRender ? 20 : 14);
+  const rfn = (y, phi, i) => (i < nW ? mod(y, phi, rows[i][0]) : rows[i][0]);
+  const side = revolve({ ys, rfn, seg });
+  const Rb = wallProf[0][0], dome = 1.1, NU = forRender ? 48 : 32;
+  const base = polarGrid(NU, seg, (u, phi) => [u * mod(0, phi, Rb), dome * Math.pow(1 - u * u, 2) * sstep(1, 0.6, u)]);
+  const shellAll = mergeGeometries([base, side]);
+  const shell = new THREE.Mesh(shellAll, M.shell); shell.name = 'bottle'; shell.renderOrder = 3;
+  root.add(shell);
+  if (forRender) { root.add(backWall(shellAll)); shell.renderOrder = 1; }
+
+  // water: inside the wall, from the floor to the fill level that gives the nominal volume
+  const wall = 0.35, wy0 = 0.6, fillY = S.fill_y;
+  const wrows = wallProf.filter(p => p[1] >= wy0 && p[1] <= fillY);
+  const wys = [...wrows.map(p => p[1]), fillY, fillY];
+  const rTop = rAt(S.profile, fillY);
+  const wside = revolve({ ys: wys, seg, rfn: (y, phi, i) => i < wrows.length ? Math.max(0.5, mod(y, phi, wrows[i][0]) - wall)
+                                                     : i === wrows.length ? Math.max(0.5, mod(y, phi, rTop) - wall) : 0 });
+  const wfloor = polarGrid(NU, seg, (u, phi) => [u * Math.max(0.5, mod(wy0, phi, wrows[0][0]) - wall),
+                                                  wy0 + dome * Math.pow(1 - u * u, 2) * sstep(1, 0.6, u)]);
+  const water = new THREE.Mesh(mergeGeometries([wfloor, wside]), M.water); water.name = 'water';
+  root.add(water);
+
+  // lid: printed film (reverse print under clear PET), sealed on the flange; the overhang bends down over the rim
+  const L = S.lid, Sz = L.size;
+  const droop = (rr) => { const e = rr - (F.r_out - 0.3); return e <= 0 ? 0 : -(e < 1.5 ? e * e / 3 * 0.3 : (e - 0.75) * 0.3); };   // ~17 deg bend over the rim
+  // polar mesh that ends exactly on the die-cut outline (clean edge also where no alpha map is used, e.g. in the GLB)
+  const NT = forRender ? 360 : 256, NR = forRender ? 90 : 60;
+  const edgeR = (th) => { const dx = Math.sin(th), dz = Math.cos(th); let lo = 0, hi = 60;
+    for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (lidSD(L, m * dx, m * dz) < 0) lo = m; else hi = m; } return lo; };
+  const pos = [], uv = [], idx = [];
+  for (let i = 0; i <= NR; i++) {
+    const t = i / NR, f = 1 - Math.pow(1 - t, 1.6);        // denser rings towards the edge, where it bends
+    for (let j = 0; j <= NT; j++) {
+      const th = 2 * Math.PI * j / NT, R = edgeR(th) * f, x = R * Math.sin(th), z = R * Math.cos(th);
+      pos.push(x * MM, (H + 0.05 + droop(R)) * MM, z * MM); uv.push(x / Sz + 0.5, 0.5 - z / Sz);
+    }
+  }
+  const C = NT + 1;
+  for (let i = 0; i < NR; i++) for (let j = 0; j < NT; j++) { const a = i * C + j, b = a + C; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  const lg = new THREE.BufferGeometry();
+  lg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  lg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  lg.setIndex(idx); lg.computeVertexNormals();
+  const lt = await tex(L.tex); lt.wrapS = lt.wrapT = THREE.ClampToEdgeWrapping;
+  const lm = pmat({ name: 'lid', map: lt, transparent: true, roughness: 0.45, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.12,
+    specularIntensity: 0.3, envMapIntensity: 0.55, side: THREE.DoubleSide, depthWrite: false });
+  const lid = new THREE.Mesh(lg, lm); lid.name = 'lid'; lid.renderOrder = 2;
+  root.add(lid);
+  // the clear film itself (glossy, see-through), slightly above the print
+  const fg = lg.clone(); fg.translate(0, 0.03 * MM, 0);
+  const fm = M.shell.clone(); fm.name = 'pet'; fm.specularIntensity = 0.35; fm.clearcoat = 0.25;
+  const film = new THREE.Mesh(fg, fm); film.name = 'lid_film'; film.renderOrder = 1;
+  root.add(film);
+  // (no opaque back copy for the lid: the water is under it, and the refraction pass would show a ghost of the lid)
+  root.userData = { id, ml: S.ml, family: 'cup', height_mm: H + 0.1, source: S.source, diameter_mm: 2 * L.r_cut };
+  return root;
+}
+const buildAny = (id, o) => (SPEC[id].family === 'cup' ? buildCup(id, o) : buildBottle(id, o));
+
 // ---------- renderer ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false });
 renderer.setPixelRatio(1);
@@ -701,7 +808,7 @@ async function stage(ids, opts = {}) {
   const { yaw = 0, gap = 18 } = opts;
   const scene = makeScene();
   const objs = [];
-  for (const id of ids) objs.push(await buildBottle(id, { forRender: true }));
+  for (const id of ids) objs.push(await buildAny(id, { forRender: true }));
   let x = 0; const ws = objs.map(o => o.userData.diameter_mm);
   const total = ws.reduce((a, b) => a + b, 0) + gap * (ws.length - 1);
   x = -total / 2;
@@ -749,7 +856,7 @@ window.renderPair = async (ids, w, h, opts = {}) => {
 };
 
 window.exportGLB = async (id) => {
-  const obj = await buildBottle(id, { forRender: false, seg: 96 });
+  const obj = await buildAny(id, { forRender: false, seg: 96 });
   const scene = new THREE.Scene(); scene.add(obj);
   const exp = new GLTFExporter();
   const buf = await exp.parseAsync(scene, { binary: true, maxTextureSize: 2048 });
