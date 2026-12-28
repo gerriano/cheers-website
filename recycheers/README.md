@@ -30,5 +30,6 @@ QR di tong sampah mengarah ke `/`, yang sekarang berisi login. Supaya pemindai Q
 | Area: Kota Surabaya, Kab. Sidoarjo, Kota dan Kab. Malang | Pilihan kota di form daftar, dicek 28 Des 2026 | Sesuai sistem |
 | Jemput gratis, 1 karton = 1 stamp, tukar produk CHEERS, sejak akhir 2020, tatakan gelas | Artikel kolaborasi SPIL, Nov 2022 | Perlu konfirmasi masih berlaku |
 
-Belum ada datanya: jumlah stamp per hadiah, dan pencatatan sampah yang dimasukkan ke tong.
-Stiker tong masih mencantumkan WhatsApp lama, 0818 0287 2020.
+Belum ada datanya: jumlah stamp per hadiah.
+Sampah di tong tidak dihitung sebagai stamp; tong hanya untuk membangun kesadaran.
+Stiker tong mencantumkan WhatsApp lain, 0818 0287 2020. Nomor itu tetap aktif dan dibiarkan.
