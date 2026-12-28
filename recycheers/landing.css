@@ -1,0 +1,131 @@
+/* Halaman depan RecyCheers. Berdiri sendiri: tidak memakai app.min.css / Bootstrap. */
+@font-face { font-family: Poppins; font-weight: 400; font-display: swap; src: url(poppins-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: Poppins; font-weight: 500; font-display: swap; src: url(poppins-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: Poppins; font-weight: 600; font-display: swap; src: url(poppins-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: Poppins; font-weight: 800; font-display: swap; src: url(poppins-latin-800-normal.woff2) format('woff2'); }
+
+:root {
+  color-scheme: light;
+  /* Diambil dari logo dan stiker tong sampah. Jangan menambah warna section di luar ini. */
+  --hijau: #499b2c;   /* logo RecyCheers */
+  --merah: #e62129;   /* logo RecyCheers */
+  --abu: #58595b;     /* tagline logo Cheers */
+  --stiker-merah: linear-gradient(100deg, #8f2432, #b72d30 60%, #cf352f);
+  --stiker-toska: linear-gradient(100deg, #106f6d, #0a796a);
+  --tinta: #2c2d2e;
+  --garis: #d4d5d6;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: var(--tinta); font: 400 1rem/1.6 Poppins, system-ui, sans-serif; overflow-x: clip; }
+img, svg { display: block; max-width: 100%; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2 { font-weight: 800; line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+h2 { font-size: clamp(1.75rem, 1.35rem + 1.7vw, 2.75rem); }
+h3 { font-size: 1.1875rem; font-weight: 600; line-height: 1.3; }
+a { color: inherit; text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid #ffca28; outline-offset: 3px; border-radius: 4px; }
+
+.wrap { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
+.dua { display: grid; gap: 2rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .5rem 1.75rem; border: 2px solid transparent; border-radius: 99px; font: 600 1rem/1.2 Poppins, system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.merah { background: var(--merah); color: #fff; }
+.merah:hover { background: #b72d30; }
+.garis { border-color: #fff; color: #fff; }
+.garis:hover { background: #fff; color: #106f6d; }
+.skip { position: absolute; left: -999px; z-index: 9; padding: .75rem 1rem; background: #fff; }
+.skip:focus { left: 1rem; top: 1rem; }
+
+/* Header mengikuti saycheers.com: bar #eee, logo setinggi 40px, tab biru di kanan;
+   di ponsel tombol garis tiga membuka menu putih selayar. */
+.top { position: sticky; top: 0; z-index: 5; background: #eee; color: #58595b; }
+.top nav { display: flex; align-items: center; justify-content: space-between; height: 67px; }
+.top a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.top .home img { width: auto; height: 40px; }
+.buka { display: grid; place-content: center; gap: 6px; width: 56px; height: 44px; padding: 0; border: 1px solid rgb(0 0 0 / .15); border-radius: 6px; background: none; cursor: pointer; }
+.buka i { width: 24px; height: 2px; background: #58595b; }
+.menu-buka .buka i:nth-child(2) { display: none; }
+.menu-buka .buka { gap: 0; }
+.menu-buka .buka i:first-child { transform: translateY(1px) rotate(45deg); }
+.menu-buka .buka i:last-child { transform: translateY(-1px) rotate(-45deg); }
+.menu { display: none; }
+@media (max-width: 859px) {
+  .menu-buka { overflow: hidden; }
+  .menu-buka .menu { display: flex; position: fixed; inset: 67px 0 0; flex-direction: column; align-items: center; gap: .25rem; padding-top: 1.5rem; background: #fff; color: var(--tinta); overflow-y: auto; }
+}
+
+.hero { color: #fff; background: linear-gradient(rgb(16 48 12 / .1), rgb(16 48 12 / .82) 55%), url(daun.webp) center / cover #1f4a10; }
+.hero .wrap { display: grid; gap: 1.25rem; padding-block: 1.5rem 3rem; }
+.logo { width: min(100%, 26rem); height: auto; margin-inline: auto; }
+.hero h1 { font-size: clamp(2.375rem, 1.6rem + 3.3vw, 4rem); line-height: 1.05; }
+.kata > p { max-width: 34rem; margin-top: 1rem; font-size: 1.0625rem; }
+.kata .aksi { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+.kata .kecil { font-size: 1rem; }
+
+section { padding-block: clamp(3.5rem, 2.5rem + 4vw, 6.5rem); }
+.hero { padding: 0; }
+.besar { font-size: clamp(1.125rem, 1rem + .6vw, 1.5rem); line-height: 1.5; font-weight: 600; }
+.besar + p { margin-top: 1rem; max-width: 40rem; }
+
+.apa { padding-bottom: 0; background: var(--stiker-merah); color: #fff; }
+.apa .ombak { overflow: visible; margin: clamp(2rem, 4vw, 4rem) 0 -1px; }
+.cara ol { display: grid; gap: 2rem; margin-top: 2.5rem; }
+.cara li { display: grid; grid-template-columns: 6.5rem 1fr; column-gap: 1.25rem; align-content: start; }
+.cara li svg { grid-row: span 2; width: 100%; }
+.cara li h3 { align-self: end; }
+.cara li p { margin-top: .25rem; }
+.rumus { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.5rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 2px solid var(--hijau); }
+.rumus strong { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+
+.area { padding-top: 0; padding-bottom: clamp(3rem, 2rem + 3vw, 4.5rem); }
+.area p { margin-top: 1rem; max-width: 32rem; }
+.area ul { border-top: 2px solid var(--tinta); }
+.area li { padding-block: .75rem; border-bottom: 1px solid var(--garis); font-size: clamp(1.25rem, 1.1rem + .7vw, 1.75rem); font-weight: 600; line-height: 1.3; }
+
+.akun { padding-top: 0; background: var(--stiker-toska); color: #fff; }
+.ombak { width: 100%; margin-top: -1px; height: clamp(40px, 6vw, 90px); margin-bottom: clamp(1.5rem, 3vw, 3rem); }
+.akun h2 { font-size: clamp(1.5rem, 1.3rem + 1vw, 2.125rem); }
+.kartu { padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 1.25rem; background: #fff; color: var(--tinta); }
+.kartu { align-self: center; }
+.kartu p { margin-top: 1rem; }
+.kartu .btn { width: 100%; margin-top: 1.5rem; }
+.kartu p a { display: inline-block; padding-block: .5rem; }
+.baru { align-self: center; }
+.baru ul { margin: 1rem 0 0; padding-left: 1.25rem; list-style: disc; }
+.baru li { padding-block: .25rem; }
+
+details { border-bottom: 1px solid var(--garis); }
+details:first-child { border-top: 2px solid var(--tinta); }
+summary { padding-block: 1.125rem; font-size: 1.125rem; font-weight: 600; line-height: 1.4; cursor: pointer; }
+details p { max-width: 40rem; padding-bottom: 1.25rem; }
+
+footer { padding-block: 3rem; background: var(--stiker-merah); color: #fff; }
+.wa { display: inline-block; font-size: clamp(1.875rem, 1.4rem + 2vw, 3rem); font-weight: 800; line-height: 1.2; text-decoration: none; white-space: nowrap; }
+.wa:hover { text-decoration: underline; }
+.sosial { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-bottom: .75rem; }
+.sosial a { padding-block: .5rem; }
+
+@media (min-width: 640px) {
+  .cara ol { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 860px) {
+  .top { overflow-x: clip; }
+  .top nav { height: 73px; }
+  .buka { display: none; }
+  .menu { display: flex; align-self: stretch; align-items: center; gap: 1.75rem; font-weight: 500; text-transform: uppercase; }
+  .menu a:hover { text-decoration: underline; }
+  .top .masuk { position: relative; align-self: stretch; padding: 0 2rem; border-radius: 2.25rem 0 0; background: #00aee6; color: #0b1620; }
+  .top .masuk::after { content: ""; position: absolute; inset: 0 auto 0 100%; width: 50vw; background: inherit; }
+  .dua { grid-template-columns: 1fr 1fr; gap: clamp(2.5rem, 6vw, 6rem); }
+  .apa .dua, .tanya .dua { grid-template-columns: 5fr 8fr; }
+  .hero { background-image: linear-gradient(90deg, rgb(16 48 12 / .86) 20%, rgb(16 48 12 / .1) 75%), url(daun.webp); }
+  .hero .wrap { grid-template-columns: 1fr 1fr; align-items: center; gap: 3rem; min-height: min(38rem, 100svh - 73px); padding-block: 3rem; }
+  .logo { order: 2; width: 100%; }
+}
+@media (min-width: 1000px) {
+  .cara ol { grid-template-columns: repeat(4, 1fr); gap: 2.5rem; }
+  .cara li { display: block; }
+  .cara li svg { width: 9rem; margin-bottom: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
