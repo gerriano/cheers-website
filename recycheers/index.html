@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RecyCheers: tukar sampah plastik, dapat hadiah</title>
-  <meta name="claude:search" content="Landing page statis program RecyCheers: penjelasan program, cara kerja, area penjemputan, tombol masuk dan daftar, serta tanya jawab. Tampilan hijau daun dengan logo RecyCheers dan header Cheers.">
+  <meta name="claude:search" content="Landing page statis program RecyCheers: penjelasan program, cara kerja, area penjemputan, tombol masuk dan daftar, serta tanya jawab. Tampilan daun hijau, merah, dan toska dengan logo RecyCheers dan header Cheers.">
   <meta name="description" content="Kumpulkan kemasan plastik bekas CHEERS, kami jemput gratis di Surabaya, Sidoarjo, dan Malang. Setiap karton bernilai satu stamp untuk ditukar dengan produk CHEERS.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="id_ID">
@@ -12,7 +12,7 @@
   <meta property="og:description" content="Sampah plastik dijemput gratis, dikumpulkan jadi stamp, ditukar dengan produk CHEERS.">
   <meta property="og:image" content="https://recycheers.saycheers.com/public/bridge/og-recycheers.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#ededed">
+  <meta name="theme-color" content="#eeeeee">
   <link rel="stylesheet" href="landing.css">
 </head>
 <body>
@@ -21,10 +21,14 @@
 <header class="top">
   <nav class="wrap" aria-label="Navigasi utama">
     <a class="home" href="https://www.saycheers.com"><img src="logo-cheers.webp" width="440" height="202" alt="Cheers Better Drinking Water"></a>
-    <a class="opt" href="#cara">Cara kerja</a>
-    <a class="opt" href="#area">Area jemput</a>
-    <a class="opt" href="#tanya">Tanya jawab</a>
-    <a class="masuk" href="https://recycheers.saycheers.com/?masuk=1">Masuk</a>
+    <button class="buka" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
+    <div class="menu" id="menu">
+      <a href="#apa">Tentang program</a>
+      <a href="#cara">Cara kerja</a>
+      <a href="#area">Area jemput</a>
+      <a href="#tanya">Tanya jawab</a>
+      <a class="masuk" href="https://recycheers.saycheers.com/?masuk=1">Masuk</a>
+    </div>
   </nav>
 </header>
 
@@ -44,7 +48,7 @@
     </div>
   </section>
 
-  <section class="apa">
+  <section class="apa" id="apa">
     <div class="wrap dua">
       <h2>Apa itu RecyCheers?</h2>
       <div>
@@ -52,6 +56,7 @@
         <p>Program ini berjalan sejak akhir 2020 dan tidak memungut biaya dari peserta. Setiap sampah yang Anda tukar dihitung, lalu ditukar dengan hadiah.</p>
       </div>
     </div>
+    <svg class="ombak" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V52C240 4 470 0 720 34s480 44 720 2v54z" fill="#fff"/></svg>
   </section>
 
   <section class="cara" id="cara">
@@ -59,22 +64,22 @@
       <h2>Dari botol kosong jadi hadiah</h2>
       <ol>
         <li>
-          <svg viewBox="34 0 120 100" aria-hidden="true"><rect x="36" y="6" width="48" height="88" rx="9" fill="#173f12"/><rect x="41" y="14" width="38" height="68" rx="3" fill="#fff"/><circle cx="60" cy="33" r="8" fill="#3f9a2b"/><path d="M46 54c0-9 6-13 14-13s14 4 14 13z" fill="#3f9a2b"/><rect x="46" y="62" width="28" height="11" rx="5.5" fill="#d3202a"/><circle cx="60" cy="88" r="2.6" fill="#fff"/></svg>
+          <svg viewBox="34 0 120 100" aria-hidden="true"><rect x="36" y="6" width="48" height="88" rx="9" fill="#58595b"/><rect x="41" y="14" width="38" height="68" rx="3" fill="#fff"/><circle cx="60" cy="33" r="8" fill="#499b2c"/><path d="M46 54c0-9 6-13 14-13s14 4 14 13z" fill="#499b2c"/><rect x="46" y="62" width="28" height="11" rx="5.5" fill="#e62129"/><circle cx="60" cy="88" r="2.6" fill="#fff"/></svg>
           <h3>Buat akun</h3>
           <p>Daftar di website ini dengan alamat tempat sampah akan dijemput.</p>
         </li>
         <li>
-          <svg viewBox="14 0 120 100" aria-hidden="true"><g id="botol"><rect x="41" y="8" width="10" height="7" rx="1.5" fill="#d3202a"/><path d="M42 16h8v5c0 4 6 6 6 13v30H36V34c0-7 6-9 6-13z" fill="#5cc8e6"/><path d="M36 40h20v11H36z" fill="#fff"/></g><use href="#botol" x="23" y="-3"/><path d="M22 50h76v44H22z" fill="#c98d4e"/><path d="M78 50h20v44H78z" fill="#ac7239"/><path d="M22 50h76l8-9H92l-6 5H34l-6-5H14z" fill="#dfa868"/><path d="M42 72h18M42 79h12" stroke="#7d4f22" stroke-width="3" stroke-linecap="round"/></svg>
+          <svg viewBox="14 0 120 100" aria-hidden="true"><g id="botol"><rect x="41" y="8" width="10" height="7" rx="1.5" fill="#e62129"/><path d="M42 16h8v5c0 4 6 6 6 13v30H36V34c0-7 6-9 6-13z" fill="#00a2e9"/><path d="M36 40h20v11H36z" fill="#e62129"/></g><use href="#botol" x="23" y="-3"/><path d="M22 50h76v44H22z" fill="#c98d4e"/><path d="M78 50h20v44H78z" fill="#ac7239"/><path d="M22 50h76l8-9H92l-6 5H34l-6-5H14z" fill="#dfa868"/><path d="M42 72h18M42 79h12" stroke="#7d4f22" stroke-width="3" stroke-linecap="round"/></svg>
           <h3>Kumpulkan satu karton</h3>
           <p>Masukkan kemasan plastik bekas CHEERS ke dalam karton sampai penuh.</p>
         </li>
         <li>
-          <svg viewBox="6 0 120 100" aria-hidden="true"><path d="M6 24h68v50H6z" fill="#3f9a2b"/><path d="M6 60h68v14H6z" fill="#2d7a1d"/><path d="M74 38h20l18 19v17H74z" fill="#d3202a"/><path d="M81 44h11l11 13H81z" fill="#d9f2fa"/><path d="M40 31c12 0 15 8 14 18-11 1-18-4-14-18zm-3 9c-8-1-12 3-11 11 7 1 12-2 11-11z" fill="#fff"/><g fill="#173f12"><circle cx="28" cy="76" r="11"/><circle cx="90" cy="76" r="11"/></g><g fill="#fff"><circle cx="28" cy="76" r="4.5"/><circle cx="90" cy="76" r="4.5"/></g></svg>
+          <svg viewBox="6 0 120 100" aria-hidden="true"><path d="M6 24h68v50H6z" fill="#499b2c"/><path d="M6 60h68v14H6z" fill="#3a7d23"/><path d="M74 38h20l18 19v17H74z" fill="#e62129"/><path d="M81 44h11l11 13H81z" fill="#d9f2fa"/><path d="M40 31c12 0 15 8 14 18-11 1-18-4-14-18zm-3 9c-8-1-12 3-11 11 7 1 12-2 11-11z" fill="#fff"/><g fill="#58595b"><circle cx="28" cy="76" r="11"/><circle cx="90" cy="76" r="11"/></g><g fill="#fff"><circle cx="28" cy="76" r="4.5"/><circle cx="90" cy="76" r="4.5"/></g></svg>
           <h3>Ajukan penjemputan</h3>
           <p>Masuk ke akun, kirim permintaan jemput, dan tim CHEERS datang tanpa biaya.</p>
         </li>
         <li>
-          <svg viewBox="12 0 120 100" aria-hidden="true"><path d="M12 22h96v60H12z" fill="#fff"/><path d="M12 22h96v13H12z" fill="#3f9a2b"/><path d="M12 82h96v4H12z" fill="#b9d5b0"/><g fill="none" stroke="#b9d5b0" stroke-width="2.5" stroke-dasharray="4 4"><circle cx="87" cy="58" r="14"/></g><g transform="rotate(-10 46 58)"><circle cx="46" cy="58" r="19" fill="#d3202a"/><circle cx="46" cy="58" r="15" fill="none" stroke="#fff" stroke-width="2"/><path d="M38 58l6 6 11-12" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+          <svg viewBox="12 0 120 100" aria-hidden="true"><path d="M12 22h96v60H12z" fill="#eee"/><path d="M12 22h96v13H12z" fill="#499b2c"/><path d="M12 82h96v4H12z" fill="#b4b5b6"/><g fill="none" stroke="#b4b5b6" stroke-width="2.5" stroke-dasharray="4 4"><circle cx="87" cy="58" r="14"/></g><g transform="rotate(-10 46 58)"><circle cx="46" cy="58" r="19" fill="#e62129"/><circle cx="46" cy="58" r="15" fill="none" stroke="#fff" stroke-width="2"/><path d="M38 58l6 6 11-12" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
           <h3>Tukar stamp</h3>
           <p>Kumpulkan stamp, lalu tukar dengan produk CHEERS setelah jumlahnya cukup.</p>
         </li>
@@ -100,7 +105,7 @@
   </section>
 
   <section class="akun" id="masuk">
-    <svg class="ombak" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V52C240 4 470 0 720 34s480 44 720 2v54z" fill="#fff"/><path d="M0 90V62C240 14 470 10 720 44s480 44 720 2v44z" fill="#08705f"/></svg>
+    <svg class="ombak" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h1440v36C1200 78 960 68 720 34S240 4 0 52z" fill="#fff"/></svg>
     <div class="wrap dua">
       <div class="kartu">
         <h2>Sudah punya akun?</h2>
@@ -168,6 +173,20 @@
     </div>
   </div>
 </footer>
+
+<script>
+  (function () {
+    var tombol = document.querySelector('.buka'), menu = document.getElementById('menu');
+    function atur(buka) {
+      tombol.setAttribute('aria-expanded', buka);
+      document.documentElement.classList.toggle('menu-buka', buka);
+    }
+    tombol.addEventListener('click', function () { atur(tombol.getAttribute('aria-expanded') !== 'true'); });
+    menu.addEventListener('click', function (e) { if (e.target.closest('a')) atur(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { atur(false); } });
+    matchMedia('(min-width: 860px)').addEventListener('change', function () { atur(false); });
+  })();
+</script>
 
 </body>
 </html>

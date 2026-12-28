@@ -1,7 +1,7 @@
 # RecyCheers: landing page statis
 
 Halaman jembatan yang menjelaskan program sebelum pengunjung masuk ke aplikasi di recycheers.saycheers.com.
-HTML dan CSS saja, tanpa form dan tanpa JavaScript. **Program/backend yang berjalan tidak diubah.**
+HTML dan CSS, tanpa form; JavaScript hanya untuk membuka menu di ponsel. **Program/backend yang berjalan tidak diubah.**
 Folder ini tidak ikut ter-build bersama situs Astro di repo ini.
 
 Copy ditinjau lewat komentar di artifact; `index.html` di sini adalah sumbernya.
