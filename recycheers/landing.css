@@ -33,8 +33,7 @@ a { color: inherit; text-underline-offset: .2em; }
 .merah { background: var(--merah); color: #fff; }
 .merah:hover { background: #b72d30; }
 .garis { border-color: #fff; color: #fff; }
-.garis:hover, .putih { background: #fff; color: #106f6d; }
-.putih:hover { text-decoration: underline; }
+.garis:hover { background: #fff; color: #106f6d; }
 .skip { position: absolute; left: -999px; z-index: 9; padding: .75rem 1rem; background: #fff; }
 .skip:focus { left: 1rem; top: 1rem; }
 
@@ -93,8 +92,7 @@ section { padding-block: clamp(3.5rem, 2.5rem + 4vw, 6.5rem); }
 .kartu .btn { width: 100%; margin-top: 1.5rem; }
 .kartu p a { display: inline-block; padding-block: .5rem; }
 .baru { align-self: center; }
-.baru p { margin-top: 1rem; }
-.baru ul { margin: 1rem 0 2rem; padding-left: 1.25rem; list-style: disc; }
+.baru ul { margin: 1rem 0 0; padding-left: 1.25rem; list-style: disc; }
 .baru li { padding-block: .25rem; }
 
 details { border-bottom: 1px solid var(--garis); }

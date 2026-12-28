@@ -6,9 +6,9 @@ Folder ini tidak ikut ter-build bersama situs Astro di repo ini.
 
 Copy ditinjau lewat komentar di artifact; `index.html` di sini adalah sumbernya.
 
-## Tautan ke aplikasi
-- Masuk: `https://recycheers.saycheers.com/?masuk=1` (aplikasi mengabaikan parameternya dan tetap menampilkan login)
-- Daftar: `/signup`, lupa password: `/forget`
+## Tautan
+- Semua tombol utama: WhatsApp 0877 7724 3377 dengan pesan awal. Penjemputan diproses manual sampai backend siap.
+- Akun lama: `https://recycheers.saycheers.com/?masuk=1` (aplikasi mengabaikan parameternya dan tetap menampilkan login)
 
 ## Cara tayang (usulan, belum diuji di server)
 QR di tong sampah mengarah ke `/`, yang sekarang berisi login. Supaya pemindai QR melihat halaman ini dulu:
@@ -25,11 +25,10 @@ QR di tong sampah mengarah ke `/`, yang sekarang berisi login. Supaya pemindai Q
 ## Sumber isi
 | Pernyataan | Sumber | Status |
 | --- | --- | --- |
-| Hanya kemasan CHEERS, WhatsApp 0877 7724 3377 | Keputusan Cheers, 28 Des 2026 | Berlaku sampai ada perubahan |
-| Program CSR, sampah dihitung dan ditukar hadiah | Stiker tong sampah | Dari Cheers |
-| Area: Kota Surabaya, Kab. Sidoarjo, Kota dan Kab. Malang | Pilihan kota di form daftar, dicek 28 Des 2026 | Sesuai sistem |
-| Jemput gratis, 1 karton = 1 stamp, tukar produk CHEERS, sejak akhir 2020, tatakan gelas | Artikel kolaborasi SPIL, Nov 2022 | Perlu konfirmasi masih berlaku |
+| Hanya botol dan cup CHEERS, WhatsApp 0877 7724 3377, istilah "poin akumulasi" | Keputusan Cheers, 28 Des 2026 | Berlaku sampai ada perubahan |
+| Jemput manual lewat WhatsApp, gratis tanpa minimum, 1 karton = 1 stamp, sejak akhir 2020, tatakan gelas | Konfirmasi tim brandcom, 28 Des 2026 | Menunggu konfirmasi stakeholders sebelum tayang |
+| Area: Kota Surabaya dan Kab. Sidoarjo | Konfirmasi tim brandcom, 28 Des 2026 | Malang belum pernah dijemput; form daftar aplikasi masih menawarkannya |
 
-Belum ada datanya: jumlah stamp per hadiah.
+Belum ada datanya: nilai poin per stamp, hadiah penukaran, dan ukuran karton.
 Sampah di tong tidak dihitung sebagai stamp; tong hanya untuk membangun kesadaran.
 Stiker tong mencantumkan WhatsApp lain, 0818 0287 2020. Nomor itu tetap aktif dan dibiarkan.
