@@ -25,10 +25,10 @@ QR di tong sampah mengarah ke `/`, yang sekarang berisi login. Supaya pemindai Q
 ## Sumber isi
 | Pernyataan | Sumber | Status |
 | --- | --- | --- |
-| Hanya botol dan cup CHEERS, WhatsApp 0877 7724 3377, istilah "poin akumulasi" | Keputusan Cheers, 28 Des 2026 | Berlaku sampai ada perubahan |
+| Hanya botol dan cup CHEERS, WhatsApp 0877 7724 3377, istilah tunggal "stamp" (1 karton ukuran apa pun = 1 stamp) untuk ditukar hadiah dan merchandise | Keputusan Cheers, 28 Des 2026 | Berlaku sampai ada perubahan |
 | Jemput manual lewat WhatsApp, gratis tanpa minimum, 1 karton = 1 stamp, sejak akhir 2020, tatakan gelas | Konfirmasi tim brandcom, 28 Des 2026 | Menunggu konfirmasi stakeholders sebelum tayang |
 | Area: Kota Surabaya dan Kab. Sidoarjo | Konfirmasi tim brandcom, 28 Des 2026 | Malang belum pernah dijemput; form daftar aplikasi masih menawarkannya |
 
-Belum ada datanya: nilai poin per stamp, hadiah penukaran, dan ukuran karton.
+Belum ada datanya: daftar hadiah dan merchandise beserta jumlah stampnya.
 Sampah di tong tidak dihitung sebagai stamp; tong hanya untuk membangun kesadaran.
 Stiker tong mencantumkan WhatsApp lain, 0818 0287 2020. Nomor itu tetap aktif dan dibiarkan.
