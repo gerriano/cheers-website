@@ -70,7 +70,7 @@ section { padding-block: clamp(3.5rem, 2.5rem + 4vw, 6.5rem); }
 .besar + p { margin-top: 1rem; max-width: 40rem; }
 
 .apa { padding-bottom: 0; background: var(--stiker-merah); color: #fff; }
-.apa .ombak { margin: clamp(2rem, 4vw, 4rem) 0 -1px; }
+.apa .ombak { overflow: visible; margin: clamp(2rem, 4vw, 4rem) 0 -1px; }
 .cara ol { display: grid; gap: 2rem; margin-top: 2.5rem; }
 .cara li { display: grid; grid-template-columns: 6.5rem 1fr; column-gap: 1.25rem; align-content: start; }
 .cara li svg { grid-row: span 2; width: 100%; }
