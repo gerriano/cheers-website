@@ -1,52 +1,45 @@
-{{--
-  Halaman depan recycheers.saycheers.com: penjelasan program, lalu form login.
-  Menggantikan view login yang sekarang tampil di "/". Cara pasang: recycheers/README.md
---}}
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RecyCheers: tukar sampah plastik, dapat hadiah</title>
+  <meta name="claude:search" content="Landing page statis program RecyCheers: penjelasan program, cara kerja, area penjemputan, tombol masuk dan daftar, serta tanya jawab. Tampilan hijau daun dengan logo RecyCheers dan header Cheers.">
   <meta name="description" content="Kumpulkan kemasan plastik bekas CHEERS, kami jemput gratis di Surabaya, Sidoarjo, dan Malang. Setiap karton bernilai satu stamp untuk ditukar dengan produk CHEERS.">
-  <link rel="canonical" href="{{ url('/') }}">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="id_ID">
   <meta property="og:title" content="RecyCheers: tukar sampah plastik, dapat hadiah">
   <meta property="og:description" content="Sampah plastik dijemput gratis, dikumpulkan jadi stamp, ditukar dengan produk CHEERS.">
-  <meta property="og:url" content="{{ url('/') }}">
-  <meta property="og:image" content="{{ url('public/landing/og-recycheers.jpg') }}">
+  <meta property="og:image" content="https://recycheers.saycheers.com/public/bridge/og-recycheers.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#173f12">
-  <link rel="icon" type="image/x-icon" href="{{ url('public/img/favico.ico') }}">
-  <link rel="preload" as="image" href="{{ url('public/landing/logo-recycheers.webp') }}">
-  <link rel="stylesheet" href="{{ url('public/landing/landing.css') }}">
+  <meta name="theme-color" content="#ededed">
+  <link rel="stylesheet" href="landing.css">
 </head>
 <body>
 <a class="skip" href="#isi">Langsung ke isi</a>
 
 <header class="top">
   <nav class="wrap" aria-label="Navigasi utama">
-    <a class="home" href="{{ url('/') }}">RecyCheers</a>
+    <a class="home" href="https://www.saycheers.com"><img src="logo-cheers.webp" width="440" height="202" alt="Cheers Better Drinking Water"></a>
     <a class="opt" href="#cara">Cara kerja</a>
     <a class="opt" href="#area">Area jemput</a>
     <a class="opt" href="#tanya">Tanya jawab</a>
-    <a class="masuk" href="#masuk">Masuk</a>
+    <a class="masuk" href="https://recycheers.saycheers.com/?masuk=1">Masuk</a>
   </nav>
 </header>
 
 <main id="isi">
   <section class="hero">
     <div class="wrap">
-      <img class="logo" src="{{ url('public/landing/logo-recycheers.webp') }}" width="1224" height="611" alt="Logo RecyCheers" fetchpriority="high">
+      <img class="logo" src="logo-recycheers.webp" width="1224" height="611" alt="Logo RecyCheers" fetchpriority="high">
       <div class="kata">
         <h1>Tukar sampah, dapat hadiah</h1>
         <p>Kumpulkan kemasan plastik bekas CHEERS. Kami jemput gratis ke alamat Anda, dan setiap karton yang terkumpul bisa ditukar dengan produk CHEERS.</p>
         <p class="aksi">
-          <a class="btn merah" href="{{ url('/signup') }}">Daftar sekarang</a>
+          <a class="btn merah" href="https://recycheers.saycheers.com/signup">Daftar sekarang</a>
           <a class="btn garis" href="#cara">Lihat cara kerjanya</a>
         </p>
-        <p class="kecil">Sudah punya akun? <a href="#masuk">Masuk di sini</a></p>
+        <p class="kecil">Sudah punya akun? <a href="https://recycheers.saycheers.com/?masuk=1">Masuk di sini</a></p>
       </div>
     </div>
   </section>
@@ -95,7 +88,7 @@
       <div>
         <h2>Area penjemputan</h2>
         <p>Pendaftaran saat ini dibuka untuk alamat di empat wilayah Jawa Timur ini.</p>
-        <p>Alamat Anda di luar daftar? <a href="https://wa.me/6281802872020">Tanyakan lewat WhatsApp</a> sebelum mendaftar.</p>
+        <p>Alamat Anda di luar daftar? <a href="https://wa.me/6287777243377">Tanyakan lewat WhatsApp</a> sebelum mendaftar.</p>
       </div>
       <ul>
         <li>Kota Surabaya</li>
@@ -110,20 +103,10 @@
     <svg class="ombak" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V52C240 4 470 0 720 34s480 44 720 2v54z" fill="#fff"/><path d="M0 90V62C240 14 470 10 720 44s480 44 720 2v44z" fill="#08705f"/></svg>
     <div class="wrap dua">
       <div class="kartu">
-        <h2>Masuk ke akun Anda</h2>
-        {{-- PINDAHKAN KE SINI blok pesan (alert) dari view login lama, apa adanya. --}}
-        @if ($errors->any())
-          <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
-        @endif
-        <form method="POST" action="{{ url('/do_signin') }}">
-          @csrf
-          <label for="userid">User ID</label>
-          <input id="userid" type="text" name="userid" value="{{ old('userid') }}" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-          <label for="password">Password</label>
-          <input id="password" type="password" name="password" autocomplete="current-password" required>
-          <button class="btn merah" type="submit">Masuk</button>
-        </form>
-        <p><a href="{{ url('/forget') }}">Lupa password?</a></p>
+        <h2>Sudah punya akun?</h2>
+        <p>Masuk untuk mengajukan penjemputan.</p>
+        <a class="btn merah" href="https://recycheers.saycheers.com/?masuk=1">Masuk ke akun</a>
+        <p><a href="https://recycheers.saycheers.com/forget">Lupa password?</a></p>
       </div>
       <div class="baru">
         <h2>Belum punya akun?</h2>
@@ -134,7 +117,7 @@
           <li>Alamat lengkap sampai desa atau kelurahan</li>
           <li>User ID pilihan Anda, 6 sampai 15 karakter</li>
         </ul>
-        <a class="btn putih" href="{{ url('/signup') }}">Buat akun</a>
+        <a class="btn putih" href="https://recycheers.saycheers.com/signup">Buat akun</a>
       </div>
     </div>
   </section>
@@ -147,19 +130,19 @@
           <summary>Saya memindai QR di tong sampah RecyCheers. Lalu apa?</summary>
           <p>Anda sudah di tempat yang tepat. Buat akun dulu, lalu ajukan penjemputan saat karton Anda penuh. Untuk sampah yang sudah Anda masukkan ke tong, tanyakan pencatatannya ke WhatsApp Center.</p>
         </details>
-        <details>
+        <details open>
           <summary>Sampah apa yang bisa ditukar?</summary>
-          <p>Kemasan plastik bekas air minum CHEERS. Punya kemasan merek lain? Tanyakan dulu lewat WhatsApp Center sebelum mengumpulkan.</p>
+          <p>Untuk saat ini, program hanya menerima kemasan plastik bekas CHEERS. Kemasan merek lain belum bisa ditukar.</p>
         </details>
-        <details>
+        <details open>
           <summary>Apakah penjemputan dikenai biaya?</summary>
           <p>Tidak. Sampah dijemput gratis di alamat yang Anda tulis, selama masih di area penjemputan.</p>
         </details>
-        <details>
+        <details open>
           <summary>Hadiahnya apa?</summary>
           <p>Produk CHEERS. Jumlah stamp yang dibutuhkan bisa Anda tanyakan ke WhatsApp Center.</p>
         </details>
-        <details>
+        <details open>
           <summary>Sampahnya dibawa ke mana?</summary>
           <p>Didaur ulang bersama mitra kami menjadi barang yang punya nilai ekonomi. Salah satu hasilnya adalah tatakan gelas.</p>
         </details>
@@ -172,7 +155,7 @@
   <div class="wrap dua">
     <div>
       <p>WhatsApp Center</p>
-      <a class="wa" href="https://wa.me/6281802872020">0818 0287 2020</a>
+      <a class="wa" href="https://wa.me/6287777243377">0877 7724 3377</a>
     </div>
     <div>
       <p class="sosial">
@@ -186,12 +169,5 @@
   </div>
 </footer>
 
-<script>
-  // Login gagal memuat ulang halaman ini dari atas: bawa pengunjung ke pesannya.
-  (function () {
-    var pesan = document.querySelector('#masuk .alert');
-    if (pesan) pesan.scrollIntoView({ block: 'center' });
-  })();
-</script>
 </body>
 </html>

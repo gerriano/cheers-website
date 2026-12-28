@@ -25,7 +25,7 @@ npm run check:urls -- --dist   # every legacy URL must resolve (run after build)
 | Redirects (source of truth) | `deploy/redirects.json` → `npm run redirects` |
 | Migration baseline (URL inventory, SEO audit) | `migration/` |
 | Launch checklist, content gaps | `docs/` |
-| Landing page for recycheers.saycheers.com (Laravel view, not part of this build) | `recycheers/` |
+| Landing page for recycheers.saycheers.com (static HTML, not part of this build) | `recycheers/` |
 
 ## Environment
 See `.env.example`. Staging must keep `SITE_INDEXABLE=false` and `PUBLIC_GTM_ENABLED=false`.
