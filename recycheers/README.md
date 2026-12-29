@@ -6,6 +6,11 @@ Folder ini tidak ikut ter-build bersama situs Astro di repo ini.
 
 Copy ditinjau lewat komentar di artifact; `index.html` di sini adalah sumbernya.
 
+## Staging
+Branch `staging/recycheers` tayang di proyek Vercel `recycheers-staging`, terpisah dari `cheers-website` (staging saycheers.com).
+`vercel.json` di folder ini hanya menyalin file halaman, jadi README ini tidak ikut tayang, dan mesin pencari diminta tidak mengindeks.
+Di branch ini `vercel.json` di root mematikan deployment `cheers-website`. Jangan merge perubahan itu ke branch situs utama.
+
 ## Tautan
 - Semua tombol utama: WhatsApp 0877 7724 3377 dengan pesan awal. Penjemputan diproses manual sampai backend siap.
 - Akun lama: `https://recycheers.saycheers.com/?masuk=1` (aplikasi mengabaikan parameternya dan tetap menampilkan login)
